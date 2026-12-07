@@ -3655,8 +3655,8 @@ $('importJsonInput').addEventListener('change', async e => {
     scrollVel *= 0.88;
     if (window.scrollY < 1350) {
       ctx.clearRect(0, 0, w, h);
-      const accentRgb = accentRgb;
-      const accentBrightRgb = accentBrightRgb;
+      const accentRgb = getComputedStyle(document.documentElement).getPropertyValue("--accent-rgb").trim();
+      const accentBrightRgb = getComputedStyle(document.documentElement).getPropertyValue("--accent-bright-rgb").trim();
       const step = w < 640 ? 44 : 36;
       const cx = w * 0.5, cy = h * 0.38;
 
