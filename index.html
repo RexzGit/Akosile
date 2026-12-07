@@ -1420,6 +1420,7 @@ const firebaseConfig = {
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
 import {
   getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect,
+  getRedirectResult, setPersistence, browserLocalPersistence,
   onAuthStateChanged, signOut
 } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
 import * as FS from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
@@ -1430,8 +1431,10 @@ const configured = looksConfigured(firebaseConfig.apiKey) && looksConfigured(fir
 let auth = null;
 let db = null;
 
+window.__flAuthReady = false;
 function notify(user) {
   window.__flUser = user || null;
+  window.__flAuthReady = true;
   try {
     if (typeof window.FL_onAuth === 'function') window.FL_onAuth(user || null);
   } catch (err) {
@@ -1442,6 +1445,7 @@ function notify(user) {
 if (configured) {
   const app = initializeApp(firebaseConfig);
   auth = getAuth(app);
+  setPersistence(auth, browserLocalPersistence).catch(() => {});
   try {
     // Offline-tolerant cache so edits made while offline are queued and synced later.
     db = FS.initializeFirestore(app, {
@@ -1450,6 +1454,10 @@ if (configured) {
   } catch (err) {
     db = FS.getFirestore(app);
   }
+  getRedirectResult(auth).catch(err => {
+    console.error('Redirect sign-in error:', err);
+    window.__flRedirectErr = err;
+  });
   onAuthStateChanged(auth, notify, err => { console.error('Auth state error:', err); notify(null); });
 } else {
   console.warn('FlipLedger: firebaseConfig is still using placeholder values. Paste your Firebase web app config at the top of this module script.');
@@ -2487,10 +2495,21 @@ window.FL_onAuth = function (user) {
   AUTH.user = user || null;
   AUTH.ready = true;
   renderAuthUi();
+  if (window.__flRedirectErr) {
+    const msg = authErrorMessage(window.__flRedirectErr);
+    window.__flRedirectErr = null;
+    try { sessionStorage.removeItem('fl_login_redirect'); } catch {}
+    if (msg) toast(msg);
+  }
   let wantsRedirect = false;
   try { wantsRedirect = !!user && sessionStorage.getItem('fl_login_redirect') === '1'; } catch {}
   if (wantsRedirect) goWorkspace();
 };
+
+/* Replay initial auth state if the module resolved before this inline script ran */
+if (window.__flAuthReady) {
+  window.FL_onAuth(window.__flUser || null);
+}
 
 /* If the Firebase SDK cannot load (blocked CDN / offline) show the signed-out UI instead of an empty slot */
 setTimeout(() => { if (!AUTH.ready) renderAuthUi(); }, 4000);

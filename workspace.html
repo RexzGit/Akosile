@@ -1846,6 +1846,7 @@ const firebaseConfig = {
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
 import {
   getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect,
+  getRedirectResult, setPersistence, browserLocalPersistence,
   onAuthStateChanged, signOut
 } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
 import * as FS from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
@@ -1856,8 +1857,10 @@ const configured = looksConfigured(firebaseConfig.apiKey) && looksConfigured(fir
 let auth = null;
 let db = null;
 
+window.__flAuthReady = false;
 function notify(user) {
   window.__flUser = user || null;
+  window.__flAuthReady = true;
   try {
     if (typeof window.FL_onAuth === 'function') window.FL_onAuth(user || null);
   } catch (err) {
@@ -1868,6 +1871,7 @@ function notify(user) {
 if (configured) {
   const app = initializeApp(firebaseConfig);
   auth = getAuth(app);
+  setPersistence(auth, browserLocalPersistence).catch(() => {});
   try {
     // Offline-tolerant cache so edits made while offline are queued and synced later.
     db = FS.initializeFirestore(app, {
@@ -1876,6 +1880,10 @@ if (configured) {
   } catch (err) {
     db = FS.getFirestore(app);
   }
+  getRedirectResult(auth).catch(err => {
+    console.error('Redirect sign-in error:', err);
+    window.__flRedirectErr = err;
+  });
   onAuthStateChanged(auth, notify, err => { console.error('Auth state error:', err); notify(null); });
 } else {
   console.warn('FlipLedger: firebaseConfig is still using placeholder values. Paste your Firebase web app config at the top of this module script.');
@@ -4052,12 +4060,19 @@ function paintUser(user) {
   $('sideUserEmail').textContent = user.email || '';
 }
 
+try { sessionStorage.removeItem('fl_login_redirect'); } catch {}
+
 let AUTH_RESOLVED = false;
 window.FL_onAuth = async function (user) {
   AUTH_RESOLVED = true;
   if (!user) {
     if (CLOUD.uid) { window.location.replace('index.html'); return; } // signed out in another tab
     showGate();
+    if (window.__flRedirectErr) {
+      const msg = authErrorMessage(window.__flRedirectErr);
+      window.__flRedirectErr = null;
+      if (msg) toast(msg);
+    }
     return;
   }
   if (CLOUD.uid === user.uid) return;
@@ -4094,6 +4109,11 @@ window.FL_onAuth = async function (user) {
   fetchLiveNgnRate({ silent: true });
   applyPendingPreset();
 };
+
+/* Replay initial auth state if the module resolved before this inline script ran */
+if (window.__flAuthReady) {
+  window.FL_onAuth(window.__flUser || null);
+}
 
 /* If the Firebase SDK never answers (blocked CDN / offline) don't leave the loading card up forever */
 setTimeout(() => {
