@@ -55,11 +55,11 @@
   --muted:#b098cc;
 
   /* Velvet Plum & Electric Violet Accents */
-  --purple:var(--purple);
-  --purple-bright:var(--purple-bright);
-  --purple-deep:var(--purple-deep);
-  --indigo:var(--indigo);
-  --fuchsia:var(--fuchsia);
+  --purple:#9333ea;
+  --purple-bright:#e9d5ff;
+  --purple-deep:#6b21a8;
+  --indigo:#6366f1;
+  --fuchsia:#d946ef;
 
   /* Semantic Financial Colors */
   --emerald:#10b981;
@@ -1366,7 +1366,7 @@ body:not([data-auth="in"]) .floating-dock{display:none !important}
 
         <div class="stat spotlight-card">
           <div class="stat-top"><label>Sell-through rate</label>
-            <svg width="54" height="20" viewBox="0 0 54 20" aria-hidden="true"><path d="M2 15 L18 11 L34 9 L52 4" fill="none" stroke="#6366f1" stroke-width="2" stroke-linecap="round"/></svg>
+            <svg width="54" height="20" viewBox="0 0 54 20" aria-hidden="true"><path d="M2 15 L18 11 L34 9 L52 4" fill="none" stroke="var(--indigo)" stroke-width="2" stroke-linecap="round"/></svg>
           </div>
           <strong class="num" id="statSellThrough">0%</strong>
           <div class="stat-sub-alt" id="statTurnoverAlt">Active catalog velocity</div>
@@ -1448,7 +1448,7 @@ body:not([data-auth="in"]) .floating-dock{display:none !important}
         </select>
       </div>
 
-      <div id="bulkBar" style="display:none;justify-content:space-between;align-items:center;gap:10px;background:rgba(147,51,234,0.12);border:1px solid rgba(233,213,255,0.32);border-radius:12px;padding:9px 13px;margin-bottom:12px;font-size:13px">
+      <div id="bulkBar" style="display:none;justify-content:space-between;align-items:center;gap:10px;background:rgba(var(--accent-rgb),0.12);border:1px solid rgba(var(--accent-bright-rgb),0.32);border-radius:12px;padding:9px 13px;margin-bottom:12px;font-size:13px">
         <span id="bulkCountLabel">0 selected</span>
         <div style="display:flex;gap:7px">
           <button class="btn small" type="button" onclick="bulkMarkSold()">Mark selected sold</button>
@@ -2860,7 +2860,7 @@ function renderExpenses() {
   const totalUsd = state.expenses.reduce((a, x) => a + x.amount, 0);
   $('totalExpensesBadge').textContent = formatMoneyFromUSD(totalUsd);
   $('expenseList').innerHTML = state.expenses.map(ex => `
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid rgba(217,70,239,0.08);font-size:13px">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid rgba(var(--accent-rgb),0.08);font-size:13px">
       <div><b>${esc(ex.title)}</b><div style="font-size:11px;color:var(--muted)">${esc(ex.category)}</div></div>
       <div style="display:flex;align-items:center;gap:10px">
         <b class="num" style="color:var(--amber)">-${formatMoneyFromUSD(ex.amount)}</b>
@@ -3192,8 +3192,8 @@ function renderChart(soldItems) {
   svg.innerHTML = `
     <defs>
       <linearGradient id="liveFill" x1="0" x2="0" y1="0" y2="1">
-        <stop offset="0" stop-color="#9333ea" stop-opacity=".42"/>
-        <stop offset="1" stop-color="#d946ef" stop-opacity="0"/>
+        <stop offset="0" stop-color="var(--purple)" stop-opacity=".42"/>
+        <stop offset="1" stop-color="var(--fuchsia)" stop-opacity="0"/>
       </linearGradient>
     </defs>
     <path d="${areaPath}" fill="url(#liveFill)"/>
@@ -3417,7 +3417,7 @@ function calculateDeal() {
   $('platformCompareList').innerHTML = platforms.map(p => {
     const pNetDisp = sDisp * (1 - p.rate) - cDisp - oDisp;
     return `
-      <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid rgba(217,70,239,0.08);font-size:12px">
+      <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid rgba(var(--accent-rgb),0.08);font-size:12px">
         <span style="color:var(--muted)">${p.name}</span>
         <b class="num ${pNetDisp >= 0 ? 'positive' : 'negative'}">${formatRawCurrency(pNetDisp, state.currency, true)}</b>
       </div>
@@ -3667,7 +3667,7 @@ $('importJsonInput').addEventListener('change', async e => {
           if (scrollVel > 1.6) {
             const angle = Math.atan2(y - cy, x - cx);
             const streak = Math.min(30, scrollVel * 1.05);
-            ctx.strokeStyle = `rgba(217, 70, 239, ${Math.min(0.42, scrollVel / 55).toFixed(2)})`;
+            ctx.strokeStyle = `rgba(${getComputedStyle(document.documentElement).getPropertyValue("--accent-rgb").trim()}, ${Math.min(0.42, scrollVel / 55).toFixed(2)})`;
             ctx.lineWidth = 1.25;
             ctx.beginPath();
             ctx.moveTo(x, y);
@@ -3677,10 +3677,10 @@ $('importJsonInput').addEventListener('change', async e => {
             const f = 1 - dist / 165;
             const ox = (dx / (dist || 1)) * f * 10;
             const oy = (dy / (dist || 1)) * f * 10;
-            ctx.fillStyle = `rgba(233, 213, 255, ${(0.12 + f * 0.42).toFixed(2)})`;
+            ctx.fillStyle = `rgba(${getComputedStyle(document.documentElement).getPropertyValue("--accent-bright-rgb").trim()}, ${(0.12 + f * 0.42).toFixed(2)})`;
             ctx.fillRect(x + ox, y + oy, 2 + f * 3.2, 2 + f * 1.4);
           } else {
-            ctx.fillStyle = 'rgba(217, 70, 239, 0.085)';
+            ctx.fillStyle = `rgba(${getComputedStyle(document.documentElement).getPropertyValue("--accent-rgb").trim()}, 0.085)`;
             ctx.fillRect(x, y, 1.5, 1.5);
           }
         }
@@ -3818,6 +3818,7 @@ function paintWorkspacePreferences() {
   root.style.setProperty('--accent-bright-rgb', palette.brightRgb);
   root.style.setProperty('--accent-deep-rgb', palette.deepRgb);
   root.style.setProperty('--accent-secondary-rgb', palette.secondaryRgb);
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', palette.deep);
   root.style.setProperty('--font-sans', WORKSPACE_FONTS[font]);
   root.style.setProperty('--font-display', WORKSPACE_FONTS[font]);
   document.querySelectorAll('[data-theme-choice]').forEach(btn => btn.setAttribute('aria-pressed', String(btn.dataset.themeChoice === theme)));
@@ -3955,7 +3956,7 @@ function renderSnapshots() {
   const snaps = state.snapshots;
   $('snapshotList').innerHTML = snaps.length
     ? snaps.map(s => `
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid rgba(217,70,239,0.08);font-size:13px">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid rgba(var(--accent-rgb),0.08);font-size:13px">
         <div><b>${esc(s.label)}</b><div style="font-size:11px;color:var(--muted)">Saved at ${esc(s.time)}</div></div>
         <button class="btn small" type="button" onclick="restoreSnapshot(${Number(s.id)})">Restore</button>
       </div>
