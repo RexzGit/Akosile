@@ -71,6 +71,20 @@
   --font-mono:'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
+/* Workspace personalisation controls */
+.theme-swatches{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+.theme-swatch{width:42px;height:42px;border-radius:50%;border:3px solid transparent;cursor:pointer;position:relative;box-shadow:0 0 0 1px var(--border-strong)}
+.theme-swatch[aria-pressed="true"]{outline:2px solid var(--text);outline-offset:3px}
+.theme-swatch:focus-visible{outline:2px solid var(--text);outline-offset:4px}
+.preference-card{padding:18px}
+.preference-card h3{margin:0 0 6px}
+.preference-card p{margin:0;color:var(--muted);font-size:13px}
+.preference-select{width:100%;max-width:360px;margin-top:12px}
+.preference-preview{margin-top:14px;padding:16px;border:1px solid var(--border-strong);border-radius:14px;background:var(--surface-2)}
+.preference-preview strong{display:block;font-size:18px;margin-bottom:4px}
+.preference-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+}
+
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
 body{
@@ -1285,6 +1299,7 @@ body:not([data-auth="in"]) .floating-dock{display:none !important}
     <button class="sidebtn" type="button" data-view="expenses"><span class="lbl"><b>◈</b> Supplies &amp; Costs</span><span class="kbd">4</span></button>
     <button class="sidebtn" type="button" data-view="forecast"><span class="lbl"><b>↗</b> Monthly Planner</span><span class="kbd">5</span></button>
     <button class="sidebtn" type="button" data-view="backups"><span class="lbl"><b>↓</b> Backups &amp; Export</span><span class="kbd">6</span></button>
+    <button class="sidebtn" type="button" data-view="settings"><span class="lbl"><b>⚙</b> Appearance</span><span class="kbd">7</span></button>
     <div class="sidebar-note">Shortcuts: <b>/</b> search · <b>N</b> new item · <b>C</b> switch USD/NGN · <b>R</b> FX rate.</div>
   </aside>
 
@@ -1631,6 +1646,42 @@ body:not([data-auth="in"]) .floating-dock{display:none !important}
           </div>
           <button class="btn primary small" type="button" id="syncNowBtn" onclick="syncNow()">↻ Sync Now</button>
         </div>
+      </div>
+    </section>
+
+    <!-- 7. WORKSPACE PERSONALISATION -->
+    <section class="view" id="view-settings">
+      <div class="viewhead">
+        <div><h2>Appearance</h2><p>Make your workspace feel like yours. Your choices sync with your Google account.</p></div>
+      </div>
+      <div class="twocol">
+        <div class="card preference-card">
+          <h3>Workspace colour</h3>
+          <p>Choose an accent palette. Your financial status colours remain consistent for clarity.</p>
+          <div class="theme-swatches" role="group" aria-label="Workspace colour theme">
+            <button class="theme-swatch" type="button" data-theme-choice="violet" aria-label="Violet theme" aria-pressed="true" style="background:linear-gradient(135deg,#9333ea,#6b21a8)"></button>
+            <button class="theme-swatch" type="button" data-theme-choice="ocean" aria-label="Ocean theme" aria-pressed="false" style="background:linear-gradient(135deg,#0ea5e9,#1d4ed8)"></button>
+            <button class="theme-swatch" type="button" data-theme-choice="emerald" aria-label="Emerald theme" aria-pressed="false" style="background:linear-gradient(135deg,#10b981,#047857)"></button>
+            <button class="theme-swatch" type="button" data-theme-choice="rose" aria-label="Rose theme" aria-pressed="false" style="background:linear-gradient(135deg,#f43f5e,#be123c)"></button>
+            <button class="theme-swatch" type="button" data-theme-choice="amber" aria-label="Amber theme" aria-pressed="false" style="background:linear-gradient(135deg,#f59e0b,#92400e)"></button>
+          </div>
+          <div class="preference-preview" id="themePreview"><strong>Akosile workspace</strong><span>Accent colours update throughout your dashboard.</span></div>
+        </div>
+        <div class="card preference-card">
+          <h3>Typography</h3>
+          <p>Choose the typeface used across your workspace.</p>
+          <select class="input preference-select" id="workspaceFontSelect" aria-label="Workspace font">
+            <option value="aesthetic">Aesthetic Bingo</option>
+            <option value="inter">Inter</option>
+            <option value="system">System UI</option>
+            <option value="georgia">Georgia</option>
+          </select>
+          <div class="preference-preview" id="fontPreview"><strong>Readable by design</strong><span>Profit, inventory and cash flow — in your preferred typeface.</span></div>
+        </div>
+      </div>
+      <div class="preference-actions">
+        <button class="btn" type="button" id="resetAppearanceBtn">Reset to default</button>
+        <span class="sub" id="appearanceSaveStatus" role="status" aria-live="polite">Changes save automatically.</span>
       </div>
     </section>
   </main>
@@ -2713,6 +2764,7 @@ function showView(name) {
   if (name === 'expenses') renderExpenses();
   if (name === 'forecast') calculateForecast();
   if (name === 'backups') { renderSnapshots(); renderCloudCard(); }
+  if (name === 'settings') paintWorkspacePreferences();
 }
 
 document.querySelectorAll('.sidebtn').forEach(b => b.addEventListener('click', () => showView(b.dataset.view)));
@@ -3730,6 +3782,68 @@ const CLOUD = {
   timer: null, retryTimer: null, dirty: false, saving: false
 };
 const FORECAST_DEFAULTS = { targetProfit: 2500, avgProfit: 25, workDays: 25, avgSalePrice: 75 };
+const WORKSPACE_THEMES = {
+  violet: { purple:'#9333ea', bright:'#e9d5ff', deep:'#6b21a8', indigo:'#6366f1', fuchsia:'#d946ef' },
+  ocean: { purple:'#0ea5e9', bright:'#bae6fd', deep:'#0369a1', indigo:'#2563eb', fuchsia:'#22d3ee' },
+  emerald: { purple:'#10b981', bright:'#a7f3d0', deep:'#047857', indigo:'#0d9488', fuchsia:'#34d399' },
+  rose: { purple:'#f43f5e', bright:'#fecdd3', deep:'#be123c', indigo:'#e11d48', fuchsia:'#fb7185' },
+  amber: { purple:'#d97706', bright:'#fde68a', deep:'#92400e', indigo:'#ea580c', fuchsia:'#f59e0b' }
+};
+const WORKSPACE_FONTS = {
+  aesthetic: "'Aesthetic Bingo', 'Plus Jakarta Sans', Inter, ui-sans-serif, system-ui, sans-serif",
+  inter: "Inter, 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif",
+  system: "ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+  georgia: "Georgia, 'Times New Roman', serif"
+};
+let workspacePreferences = { theme: 'violet', font: 'aesthetic' };
+
+function paintWorkspacePreferences() {
+  const theme = WORKSPACE_THEMES[workspacePreferences.theme] ? workspacePreferences.theme : 'violet';
+  const font = WORKSPACE_FONTS[workspacePreferences.font] ? workspacePreferences.font : 'aesthetic';
+  workspacePreferences = { theme, font };
+  const root = document.documentElement;
+  const palette = WORKSPACE_THEMES[theme];
+  root.style.setProperty('--purple', palette.purple);
+  root.style.setProperty('--purple-bright', palette.bright);
+  root.style.setProperty('--purple-deep', palette.deep);
+  root.style.setProperty('--indigo', palette.indigo);
+  root.style.setProperty('--fuchsia', palette.fuchsia);
+  root.style.setProperty('--font-sans', WORKSPACE_FONTS[font]);
+  root.style.setProperty('--font-display', WORKSPACE_FONTS[font]);
+  document.querySelectorAll('[data-theme-choice]').forEach(btn => btn.setAttribute('aria-pressed', String(btn.dataset.themeChoice === theme)));
+  const fontSelect = $('workspaceFontSelect');
+  if (fontSelect) fontSelect.value = font;
+  const preview = $('fontPreview');
+  if (preview) preview.style.fontFamily = WORKSPACE_FONTS[font];
+}
+
+function updateWorkspacePreference(key, value) {
+  if (key === 'theme' && !WORKSPACE_THEMES[value]) return;
+  if (key === 'font' && !WORKSPACE_FONTS[value]) return;
+  workspacePreferences[key] = value;
+  paintWorkspacePreferences();
+  if (CLOUD.uid) {
+    scheduleCloudSave();
+    const status = $('appearanceSaveStatus');
+    if (status) status.textContent = 'Saving your appearance…';
+  }
+}
+
+function resetWorkspaceAppearance() {
+  workspacePreferences = { theme: 'violet', font: 'aesthetic' };
+  paintWorkspacePreferences();
+  if (CLOUD.uid) scheduleCloudSave();
+  const status = $('appearanceSaveStatus');
+  if (status) status.textContent = 'Default appearance restored.';
+}
+
+function initAppearanceControls() {
+  document.querySelectorAll('[data-theme-choice]').forEach(btn => btn.addEventListener('click', () => updateWorkspacePreference('theme', btn.dataset.themeChoice)));
+  $('workspaceFontSelect')?.addEventListener('change', e => updateWorkspacePreference('font', e.target.value));
+  $('resetAppearanceBtn')?.addEventListener('click', resetWorkspaceAppearance);
+  paintWorkspacePreferences();
+}
+initAppearanceControls();
 const MAX_DOC_BYTES = 900000; // Firestore documents are capped at 1 MiB
 
 function setSyncStatus(status, detail = '') {
@@ -3740,6 +3854,12 @@ function setSyncStatus(status, detail = '') {
   document.querySelectorAll('[data-sync-text]').forEach(el => { el.textContent = label; });
   document.querySelectorAll('[data-sync-dot]').forEach(el => { el.className = dot; });
   document.querySelectorAll('.sync-pill').forEach(el => { el.title = tip; });
+  const appearanceStatus = $('appearanceSaveStatus');
+  if (appearanceStatus && appearanceStatus.textContent === 'Saving your appearance…') {
+    appearanceStatus.textContent = status === 'synced'
+      ? 'All changes saved to your account.'
+      : status === 'offline' ? 'Waiting for a connection to sync.' : 'Saving your changes…';
+  }
   renderCloudCard();
 }
 
@@ -3787,6 +3907,12 @@ function applyCloudData(d) {
   state.inventory = Array.isArray(d.inventory) ? d.inventory.map((it, i) => validateItem(it, Date.now() + i)).filter(Boolean) : [];
   state.expenses = Array.isArray(d.expenses) ? d.expenses.map((ex, i) => validateExpense(ex, Date.now() + i)).filter(Boolean) : [];
   state.snapshots = Array.isArray(d.snapshots) ? d.snapshots.slice(0, 3).map(validateSnapshot).filter(Boolean) : [];
+  const savedPrefs = d.preferences && typeof d.preferences === "object" ? d.preferences : {};
+  workspacePreferences = {
+    theme: WORKSPACE_THEMES[savedPrefs.theme] ? savedPrefs.theme : "violet",
+    font: WORKSPACE_FONTS[savedPrefs.font] ? savedPrefs.font : "aesthetic"
+  };
+  paintWorkspacePreferences();
   writeForecastInputs(d.forecast);
   if (state.currency === 'NGN') {
     ['dealCost', 'dealSell', 'dealOther'].forEach(id => { $(id).value = Math.round(clampNum($(id).value) * state.ngnRate); });
@@ -3839,6 +3965,7 @@ function buildCloudPayload() {
     liveFrankfurterRate: state.liveFrankfurterRate,
     rateDate: state.rateDate || '',
     snapshots: state.snapshots,
+    preferences: { theme: workspacePreferences.theme, font: workspacePreferences.font },
     forecast: {
       targetProfit: round4(usd('targetProfit')),
       avgProfit: round4(usd('avgProfit')),
