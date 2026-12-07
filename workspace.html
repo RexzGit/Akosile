@@ -3854,6 +3854,12 @@ function setSyncStatus(status, detail = '') {
   document.querySelectorAll('[data-sync-text]').forEach(el => { el.textContent = label; });
   document.querySelectorAll('[data-sync-dot]').forEach(el => { el.className = dot; });
   document.querySelectorAll('.sync-pill').forEach(el => { el.title = tip; });
+  const appearanceStatus = $('appearanceSaveStatus');
+  if (appearanceStatus && appearanceStatus.textContent === 'Saving your appearance…') {
+    appearanceStatus.textContent = status === 'synced'
+      ? 'All changes saved to your account.'
+      : status === 'offline' ? 'Waiting for a connection to sync.' : 'Saving your changes…';
+  }
   renderCloudCard();
 }
 
