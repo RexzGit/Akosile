@@ -1,0 +1,19 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Every account owns exactly one workspace document: users/{Firebase Auth UID}.
+    // Never use a client-supplied email or display name for authorization.
+    match /users/{userId} {
+      allow read, create, update: if request.auth != null
+                                  && request.auth.uid == userId;
+      // Workspace deletion should be an explicit, separately confirmed feature.
+      allow delete: if false;
+    }
+
+    // Deny access to every collection not explicitly covered above.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
