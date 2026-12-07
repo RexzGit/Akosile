@@ -60,7 +60,7 @@ Use **Backups & Export** in the workspace to export CSV or a full JSON backup. T
 
 ## Personalisation
 
-Open **Appearance** in the workspace sidebar to choose a colour accent and font. Preferences are stored in the signed-in user's Firestore workspace document and are restored on their next sign-in.
+Open **Appearance** in the workspace sidebar to choose a full-workspace colour theme and font. The selected palette tints the page background, panels, borders, navigation, buttons, charts, decorative effects and focus states; financial status colours remain distinct for clarity. Preferences are stored in the signed-in user's Firestore workspace document and are restored on their next sign-in. The included Readex Pro typeface is listed on [1001 Fonts](https://www.1001fonts.com/readex-pro-font.html) and is licensed under the SIL Open Font License. Other font choices use installed/system font stacks.
 
 ## Security notes
 
