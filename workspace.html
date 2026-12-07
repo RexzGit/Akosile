@@ -1611,10 +1611,10 @@ body:not([data-auth="in"]) .floating-dock{display:none !important}
           <span>Sales needed this month</span>
           <strong class="num" id="salesNeeded">100</strong>
           <p id="salesDaily">4.0 sales per active day.</p>
-          <div style="height:1px;background:rgba(233,213,255,0.18);margin:14px 0"></div>
+          <div style="height:1px;background:rgba(var(--accent-bright-rgb),0.18);margin:14px 0"></div>
           <span>Total sales revenue needed</span>
           <strong class="num" id="salesVolume">$7,500</strong>
-          <div style="height:1px;background:rgba(233,213,255,0.18);margin:14px 0"></div>
+          <div style="height:1px;background:rgba(var(--accent-bright-rgb),0.18);margin:14px 0"></div>
           <span>Your current progress</span>
           <div class="stackbar" style="margin:8px 0">
             <div class="stack-seg" id="targetProgressFill" style="background:linear-gradient(90deg, var(--purple), var(--emerald));width:0%"></div>
@@ -3655,6 +3655,8 @@ $('importJsonInput').addEventListener('change', async e => {
     scrollVel *= 0.88;
     if (window.scrollY < 1350) {
       ctx.clearRect(0, 0, w, h);
+      const accentRgb = accentRgb;
+      const accentBrightRgb = accentBrightRgb;
       const step = w < 640 ? 44 : 36;
       const cx = w * 0.5, cy = h * 0.38;
 
@@ -3667,7 +3669,7 @@ $('importJsonInput').addEventListener('change', async e => {
           if (scrollVel > 1.6) {
             const angle = Math.atan2(y - cy, x - cx);
             const streak = Math.min(30, scrollVel * 1.05);
-            ctx.strokeStyle = `rgba(${getComputedStyle(document.documentElement).getPropertyValue("--accent-rgb").trim()}, ${Math.min(0.42, scrollVel / 55).toFixed(2)})`;
+            ctx.strokeStyle = `rgba(${accentRgb}, ${Math.min(0.42, scrollVel / 55).toFixed(2)})`;
             ctx.lineWidth = 1.25;
             ctx.beginPath();
             ctx.moveTo(x, y);
@@ -3677,10 +3679,10 @@ $('importJsonInput').addEventListener('change', async e => {
             const f = 1 - dist / 165;
             const ox = (dx / (dist || 1)) * f * 10;
             const oy = (dy / (dist || 1)) * f * 10;
-            ctx.fillStyle = `rgba(${getComputedStyle(document.documentElement).getPropertyValue("--accent-bright-rgb").trim()}, ${(0.12 + f * 0.42).toFixed(2)})`;
+            ctx.fillStyle = `rgba(${accentBrightRgb}, ${(0.12 + f * 0.42).toFixed(2)})`;
             ctx.fillRect(x + ox, y + oy, 2 + f * 3.2, 2 + f * 1.4);
           } else {
-            ctx.fillStyle = `rgba(${getComputedStyle(document.documentElement).getPropertyValue("--accent-rgb").trim()}, 0.085)`;
+            ctx.fillStyle = `rgba(${accentRgb}, 0.085)`;
             ctx.fillRect(x, y, 1.5, 1.5);
           }
         }
