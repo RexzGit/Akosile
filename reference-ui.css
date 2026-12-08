@@ -736,3 +736,63 @@ td{color:#343a43!important}
   background:repeating-linear-gradient(133deg,#111 0 1px,transparent 1px 13px);mask-image:linear-gradient(90deg,transparent,#000 55%,transparent);
 }
 @media(prefers-reduced-motion:reduce){.hero-slats{opacity:.28!important}}
+
+
+/* Workspace white-surface contrast pass: darken secondary copy and financial values. */
+body.workspace-page .workspace,
+body.workspace-page .workspace .stat,
+body.workspace-page .workspace .card,
+body.workspace-page .workspace .side-user {
+  color: #172033 !important;
+}
+body.workspace-page .workspace .stat label,
+body.workspace-page .workspace .stat .stat-sub-alt,
+body.workspace-page .workspace .stat .change,
+body.workspace-page .workspace .card .sub,
+body.workspace-page .workspace .field label,
+body.workspace-page .workspace .toolbar label,
+body.workspace-page .workspace th,
+body.workspace-page .workspace .side-user-meta span {
+  color: #4b5567 !important;
+}
+body.workspace-page .workspace .stat strong,
+body.workspace-page .workspace .card h3,
+body.workspace-page .workspace td,
+body.workspace-page .workspace td strong,
+body.workspace-page .workspace td b,
+body.workspace-page .workspace .side-user-meta b {
+  color: #172033 !important;
+}
+/* Positive and negative amounts must remain distinguishable on white surfaces. */
+body.workspace-page #statProfit,
+body.workspace-page #dealProfit,
+body.workspace-page #sellLiveProfit,
+body.workspace-page #cfIn,
+body.workspace-page #cfNet,
+body.workspace-page .workspace .positive,
+body.workspace-page .workspace td.positive {
+  color: #087443 !important;
+}
+body.workspace-page #statProfitAlt,
+body.workspace-page #cfOut {
+  color: #475467 !important;
+}
+body.workspace-page #statProfit.negative,
+body.workspace-page #dealProfit.negative,
+body.workspace-page #sellLiveProfit.negative,
+body.workspace-page #cfNet.negative,
+body.workspace-page .workspace .negative,
+body.workspace-page .workspace td.negative {
+  color: #b42335 !important;
+}
+/* Inputs and white controls need readable text and placeholders too. */
+body.workspace-page .workspace input,
+body.workspace-page .workspace select,
+body.workspace-page .workspace textarea {
+  color: #172033 !important;
+}
+body.workspace-page .workspace input::placeholder,
+body.workspace-page .workspace textarea::placeholder {
+  color: #667085 !important;
+  opacity: 1 !important;
+}
