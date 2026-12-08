@@ -58,7 +58,7 @@
       const stride=Math.max(1,Math.ceil(targets.length/3600));
       particles=targets.filter((_,i)=>i%stride===0).map((p,i)=>{
         const seed=((i*9301+49297)%233280)/233280,angle=seed*Math.PI*2,dist=opts.scatter*(.25+seed*.85);
-        return {...p,x:p.x+Math.cos(angle)*dist,y:p.y+Math.sin(angle)*dist,vx:0,vy:0,seed,delay:seed*opts.stagger};
+        return {...p,targetX:p.x,targetY:p.y,startX:p.x+Math.cos(angle)*dist,startY:p.y+Math.sin(angle)*dist,x:p.x+Math.cos(angle)*dist,y:p.y+Math.sin(angle)*dist,vx:0,vy:0,seed,delay:seed*opts.stagger};
       });
       formed=reduced.matches;started=performance.now();wake();
     };
@@ -71,22 +71,22 @@
       const base=getComputedStyle(root).color||'#171a1f';
       const highlight=opts.highlight;
       for(const p of particles){
-        let tx=p.x,ty=p.y;
+        let tx=p.targetX,ty=p.targetY;
         if(!formed&&!reduced.matches){
           const t=clamp((elapsed-p.delay)/opts.duration,0,1),e=ease(t);
-          tx=p.x+(p.x-(p.x+Math.cos(p.seed*Math.PI*2)*opts.scatter*(.25+p.seed*.85)))*(1-e);
-          ty=p.y+(p.y-(p.y+Math.sin(p.seed*Math.PI*2)*opts.scatter*(.25+p.seed*.85)))*(1-e);
+          tx=p.startX+(p.targetX-p.startX)*e;
+          ty=p.startY+(p.targetY-p.startY)*e;
           if(t<1)active=true;
         }
         if(pointer.active&&!reduced.matches){
           const dx=p.x-pointer.x,dy=p.y-pointer.y,d=Math.hypot(dx,dy);
           if(d>0&&d<opts.radius){const f=Math.pow(1-d/opts.radius,2)*opts.repel;tx+=dx/d*f;ty+=dy/d*f;active=true;}
         }
-        if(bursting){p.vx+=(-18*(p.x-p.tx)-7.5*p.vx)*dt;p.vy+=(-18*(p.y-p.ty)-7.5*p.vy)*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;if(Math.abs(p.x-p.tx)+Math.abs(p.y-p.ty)>.5)active=true;}
+        if(bursting){p.vx+=(-18*(p.x-p.targetX)-7.5*p.vx)*dt;p.vy+=(-18*(p.y-p.targetY)-7.5*p.vy)*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;if(Math.abs(p.x-p.targetX)+Math.abs(p.y-p.targetY)>.5)active=true;else{p.x=p.targetX;p.y=p.targetY;p.vx=p.vy=0;}}
         const follow=reduced.matches?1:1-Math.pow(.78,dt*60);
         p.x+=(tx-p.x)*follow;p.y+=(ty-p.y)*follow;
         if(formed&&opts.drift>0&&!reduced.matches){p.x+=Math.sin(now*.0008+p.seed*8)*opts.drift*.04;p.y+=Math.cos(now*.0007+p.seed*9)*opts.drift*.04;active=true;}
-        const distance=Math.hypot(p.x-p.tx,p.y-p.ty),hot=clamp(distance/48,0,1);
+        const distance=Math.hypot(p.x-p.targetX,p.y-p.targetY),hot=clamp(distance/48,0,1);
         ctx.globalAlpha=.52+hot*.48;ctx.fillStyle=hot>.08?highlight:base;
         const size=opts.size*(.75+p.seed*.45);ctx.fillRect(p.x-size/2,p.y-size/2,size,size);
       }
@@ -105,7 +105,7 @@
       bursting=true;wake();
     });
     canvas.addEventListener('click',()=>{if(opts.trigger==='click')replay();});
-    function replay(){formed=false;started=performance.now();particles.forEach(p=>{const a=p.seed*Math.PI*2,d=opts.scatter*(.25+p.seed*.85);p.x=p.tx=p.x+Math.cos(a)*d;p.y=p.ty=p.y+Math.sin(a)*d;});wake();}
+    function replay(){formed=false;started=performance.now();particles.forEach(p=>{p.x=p.startX;p.y=p.startY;p.vx=p.vy=0;});wake();}
     const ro=new ResizeObserver(()=>sample());ro.observe(root);
     const io=new IntersectionObserver(([e])=>{visible=e.isIntersecting;if(visible)wake();else if(raf){cancelAnimationFrame(raf);raf=0;}});io.observe(root);
     reduced.addEventListener?.('change',e=>{if(e.matches){formed=true;wake();}else replay();});
