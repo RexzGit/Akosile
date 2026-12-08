@@ -1012,3 +1012,27 @@ body.workspace-page svg,
 body.workspace-page svg * {
   font-family: initial !important;
 }
+
+
+/* MicroSlats full-viewport backdrop: detach the effect from the hero's
+   dimensions so it fills the browser viewport while the page scrolls. */
+body.landing-page .hero-slats {
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100vw !important;
+  height: 100vh !important;
+  height: 100dvh !important;
+  z-index: 0 !important;
+  border-radius: 0 !important;
+  overflow: hidden !important;
+  -webkit-mask-image: none !important;
+  mask-image: none !important;
+  opacity: .28 !important;
+  pointer-events: none !important;
+}
+@media (max-width: 820px) {
+  body.landing-page .hero-slats { opacity: .2 !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  body.landing-page .hero-slats { opacity: .16 !important; }
+}
