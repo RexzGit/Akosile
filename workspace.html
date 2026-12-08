@@ -83,7 +83,7 @@
 <meta name="twitter:description" content="Calculate real profit after marketplace fees in Naira or Dollars with live Frankfurter rates.">
 
 <!-- Favicon -->
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23c084fc'/%3E%3Cstop offset='1' stop-color='%236b21a8'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='18' fill='url(%23g)'/%3E%3Ctext x='32' y='44' font-family='system-ui,sans-serif' font-size='36' font-weight='900' fill='%23fdfaff' text-anchor='middle'%3EF%3C/text%3E%3C/svg%3E">
+<link rel="icon" type="image/svg+xml" href="akosile-logo.svg">
 
 <style>
 @font-face {
@@ -332,12 +332,12 @@ nav{
 .logo-fallback{
   width:100%;height:100%;
   display:grid;place-items:center;
-  background:radial-gradient(circle at 35% 30%, rgba(var(--accent-bright-rgb),0.35), rgba(15,7,27,0.95));
+  background:transparent;
   border-radius:10px;
-  font-weight:900;
-  color:#fdfaff;
-  text-shadow:0 0 10px rgba(var(--accent-bright-rgb),0.8);
+  overflow:hidden;
 }
+.logo-fallback img{display:block;width:100%;height:100%;object-fit:contain}
+.logo-glow-canvas{display:none!important}
 .brand:hover .logo{
   border-color:rgba(var(--accent-bright-rgb),0.55);
   box-shadow:0 0 32px rgba(var(--accent-rgb),0.55), inset 0 1px 0 rgba(255,255,255,0.22);
@@ -1412,13 +1412,13 @@ body:not([data-auth="in"]) .floating-dock{display:none !important}
 <!-- Auth guard: nothing from the workspace is shown until Google Sign-In is confirmed -->
 <div class="auth-overlay show" id="authOverlay" role="dialog" aria-modal="true" aria-label="Workspace access">
   <div class="gate-card" id="authLoading" role="status" aria-live="polite">
-    <div class="gate-mark" aria-hidden="true">F</div>
+    <div class="gate-mark" aria-hidden="true"><img src="akosile-logo.svg" alt=""></div>
     <h2 id="authLoadingTitle">Checking your session…</h2>
     <p id="authLoadingText">Securing your private workspace.</p>
     <div class="auth-spinner" aria-hidden="true"></div>
   </div>
   <div class="gate-card" id="authGate" hidden>
-    <div class="gate-mark" aria-hidden="true">F</div>
+    <div class="gate-mark" aria-hidden="true"><img src="akosile-logo.svg" alt=""></div>
     <h2>Sign in with Google to access your workspace</h2>
     <p id="authGateText">Your inventory, costs and profit numbers are private to your Google account.</p>
     <div class="gate-actions">
@@ -1450,7 +1450,7 @@ body:not([data-auth="in"]) .floating-dock{display:none !important}
 <nav aria-label="Primary navigation">
   <a href="index.html" class="brand" id="brandLogoLink" aria-label="À𐌊Ọ𐌔Í𐌋Ẹ home">
     <div class="logo" id="horizonxLogoStage" aria-hidden="true">
-      <div class="logo-fallback" id="logoFallbackMark">F</div>
+      <div class="logo-fallback" id="logoFallbackMark"><img src="akosile-logo.svg" alt=""></div>
       <canvas class="logo-glow-canvas" id="logoGlowCanvas" width="162" height="162"></canvas>
     </div>
     <span class="glitch-wordmark" data-glitch-wordmark role="img" aria-label="À𐌊Ọ𐌔Í𐌋Ẹ">
