@@ -11,6 +11,7 @@
 - Cloud sync with Firestore and local offline caching
 - Workspace appearance preferences: colour themes and font choices, synced to the signed-in account
 - Responsive layout for desktop and mobile screens
+- Theme-aware animated particle background with soft glow, constellation links, cursor parallax and click ripples
 
 ## Project structure
 
@@ -18,6 +19,8 @@
 .
 ├── index.html
 ├── workspace.html
+├── particles.js
+├── particles.css
 ├── firestore.rules
 ├── README.md
 └── LICENSE
@@ -61,6 +64,8 @@ Use **Backups & Export** in the workspace to export CSV or a full JSON backup. T
 ## Personalisation
 
 Open **Appearance** in the workspace sidebar to choose a full-workspace colour theme and one of 15 web fonts. The selected palette tints the page background, panels, borders, navigation, buttons, charts, decorative effects and focus states; financial status colours remain distinct for clarity. Preferences are stored in the signed-in user's Firestore workspace document and are restored on their next sign-in. Typography includes Readex Pro (listed on [1001 Fonts](https://www.1001fonts.com/readex-pro-font.html), SIL Open Font License), three Fontshare families (Satoshi, General Sans and Cabinet Grotesk), and eleven Google Fonts families. Fontshare states its families are free for personal and commercial use under either its ITF Free Font License or the SIL Open Font License; Google Fonts families are open-licensed. The site loads the webfont files from the providers' webfont services rather than copying font files into this repository.
+
+The workspace background uses a lightweight, framework-free adaptation inspired by [React Bits' Particles component](https://reactbits.dev/). It keeps the existing vanilla JavaScript architecture and does not add a React dependency. Particle colours follow the active workspace accent; the effect includes depth, twinkle, cursor parallax, connecting lines and click ripples, and respects reduced-motion settings.
 
 ## Security notes
 

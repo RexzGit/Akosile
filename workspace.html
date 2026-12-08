@@ -157,17 +157,7 @@ button{cursor:pointer}
   mask-image:radial-gradient(ellipse 82% 62% at 50% 16%, #000 35%, transparent 100%);
   -webkit-mask-image:radial-gradient(ellipse 82% 62% at 50% 16%, #000 35%, transparent 100%);
 }
-#ditherCanvas{
-  position:fixed;
-  inset:0;
-  width:100%;
-  height:100%;
-  pointer-events:none;
-  z-index:0;
-  opacity:0.82;
-}
 @media (prefers-reduced-motion: reduce){
-  #ditherCanvas{display:none !important}
   .shader-orb,.marquee-track,.border-beam::before,.shimmer-cta::after{animation:none !important}
   *{scroll-behavior:auto !important;transition:none !important}
 }
@@ -1207,17 +1197,18 @@ body:not([data-auth="in"]) .floating-dock{display:none !important}
   .side-user-top{width:auto}
 }
 </style>
+  <link rel="stylesheet" href="particles.css">
 </head>
 <body>
 
-<!-- 1. HorizonX Multi-Layer Violet Mesh Shader, Grid & Dithered Particle Backdrop -->
+<!-- Layered mesh backdrop, subtle grid and animated React Bits-inspired particles -->
 <div class="shader-wrap" aria-hidden="true">
   <div class="shader-orb one"></div>
   <div class="shader-orb two"></div>
   <div class="shader-orb three"></div>
 </div>
 <div class="bg-grid" aria-hidden="true"></div>
-<canvas id="ditherCanvas" aria-hidden="true"></canvas>
+<canvas id="particlesCanvas" aria-hidden="true"></canvas>
 
 <!-- Auth guard: nothing from the workspace is shown until Google Sign-In is confirmed -->
 <div class="auth-overlay show" id="authOverlay" role="dialog" aria-modal="true" aria-label="Workspace access">
@@ -3634,94 +3625,7 @@ $('importJsonInput').addEventListener('change', async e => {
   }
 });
 
-/* Background: Cursor-Reactive Dithered Particle Matrix & Scroll Streaks */
-(function initDitherBackdrop() {
-  const canvas = $('ditherCanvas');
-  if (!canvas) return;
-  const ctx = canvas.getContext('2d');
-  const rmQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
-  let w = 0, h = 0, dpr = 1;
-  let mx = -9999, my = -9999;
-  let lastScrollY = window.scrollY;
-  let scrollVel = 0;
-  let rafId = null;
-
-  function resize() {
-    dpr = Math.min(window.devicePixelRatio || 1, 2);
-    w = window.innerWidth;
-    h = window.innerHeight;
-    canvas.width = Math.floor(w * dpr);
-    canvas.height = Math.floor(h * dpr);
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  }
-  resize();
-  window.addEventListener('resize', resize, { passive: true });
-  window.addEventListener('pointermove', e => { mx = e.clientX; my = e.clientY; }, { passive: true });
-  window.addEventListener('pointerleave', () => { mx = -9999; my = -9999; }, { passive: true });
-
-  window.addEventListener('scroll', () => {
-    const curY = window.scrollY;
-    scrollVel = Math.min(54, Math.abs(curY - lastScrollY));
-    lastScrollY = curY;
-    start();
-  }, { passive: true });
-
-  function frame() {
-    rafId = null;
-    if (document.hidden || rmQuery.matches) return;
-
-    scrollVel *= 0.88;
-    if (window.scrollY < 1350) {
-      ctx.clearRect(0, 0, w, h);
-      const accentRgb = getComputedStyle(document.documentElement).getPropertyValue("--accent-rgb").trim();
-      const accentBrightRgb = getComputedStyle(document.documentElement).getPropertyValue("--accent-bright-rgb").trim();
-      const step = w < 640 ? 44 : 36;
-      const cx = w * 0.5, cy = h * 0.38;
-
-      for (let x = step * 0.5; x < w; x += step) {
-        for (let y = step * 0.5; y < h; y += step) {
-          const dx = x - mx;
-          const dy = y - my;
-          const dist = Math.hypot(dx, dy);
-
-          if (scrollVel > 1.6) {
-            const angle = Math.atan2(y - cy, x - cx);
-            const streak = Math.min(30, scrollVel * 1.05);
-            ctx.strokeStyle = `rgba(${accentRgb}, ${Math.min(0.42, scrollVel / 55).toFixed(2)})`;
-            ctx.lineWidth = 1.25;
-            ctx.beginPath();
-            ctx.moveTo(x, y);
-            ctx.lineTo(x + Math.cos(angle) * streak, y + Math.sin(angle) * streak);
-            ctx.stroke();
-          } else if (dist < 165) {
-            const f = 1 - dist / 165;
-            const ox = (dx / (dist || 1)) * f * 10;
-            const oy = (dy / (dist || 1)) * f * 10;
-            ctx.fillStyle = `rgba(${accentBrightRgb}, ${(0.12 + f * 0.42).toFixed(2)})`;
-            ctx.fillRect(x + ox, y + oy, 2 + f * 3.2, 2 + f * 1.4);
-          } else {
-            ctx.fillStyle = `rgba(${accentRgb}, 0.085)`;
-            ctx.fillRect(x, y, 1.5, 1.5);
-          }
-        }
-      }
-    }
-    rafId = requestAnimationFrame(frame);
-  }
-
-  function start() {
-    if (!rafId && !document.hidden && !rmQuery.matches) {
-      rafId = requestAnimationFrame(frame);
-    }
-  }
-
-  document.addEventListener('visibilitychange', () => {
-    if (document.hidden && rafId) { cancelAnimationFrame(rafId); rafId = null; }
-    else start();
-  });
-  if (rmQuery.addEventListener) rmQuery.addEventListener('change', start);
-  start();
-})();
+/* Animated theme-aware particle background is loaded from particles.js. */
 
 /* Keyboard Shortcuts */
 document.addEventListener('keydown', e => {
@@ -4293,5 +4197,6 @@ setTimeout(() => {
   if (!AUTH_RESOLVED) showAuthError('Can’t reach the sign-in service', 'Check your connection (and that firebase-auth can load from gstatic.com), then try again.');
 }, 12000);
 </script>
+  <script src="particles.js" defer></script>
 </body>
 </html>
