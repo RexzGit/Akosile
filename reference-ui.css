@@ -314,7 +314,6 @@ td strong,td b{color:var(--clean-ink)!important}
   box-shadow:none!important;
 }
 .resultbox *{color:inherit}
-.resultbox .positive,.resultbox .negative{color:inherit!important}
 .border-beam::before{display:none!important}
 .fx-status-box{background:#f6f8fc!important;border:1px solid var(--clean-line)!important;border-radius:8px!important}
 .preference-card{background:#fff!important}
