@@ -23,8 +23,21 @@
   .tech-text-canvas { cursor: default; }
 }
 
-/* Keep the animated workspace title crisp against the dark workspace. */
+/* High-contrast violet title, with enough room for the canvas renderer. */
+#wsRoot > .sectionhead > div {
+  width: min(100%, 680px);
+}
 #wsRoot > .sectionhead h2[data-tech-text] {
-  color: #E9DFC9 !important;
-  text-shadow: 0 0 22px rgba(233, 223, 201, 0.12);
+  display: flex !important;
+  width: 100% !important;
+  min-height: clamp(76px, 9vw, 112px);
+  color: #BCA7FF !important;
+  -webkit-text-fill-color: #BCA7FF !important;
+  text-shadow: 0 0 24px rgba(188, 167, 255, 0.2);
+}
+#wsRoot > .sectionhead h2[data-tech-text] .tech-text-canvas {
+  display: block;
+  flex: 1 1 auto;
+  width: 100%;
+  min-height: inherit;
 }
