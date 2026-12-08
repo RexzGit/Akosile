@@ -1036,3 +1036,44 @@ body.landing-page .hero-slats {
 @media (prefers-reduced-motion: reduce) {
   body.landing-page .hero-slats { opacity: .16 !important; }
 }
+
+
+/* Landing: keep MicroSlats visible through the full page, not just the outer gutters.
+   The canvas is viewport-fixed; transparent page layers let it show beneath content. */
+body.landing-page {
+  background: #fff !important;
+}
+body.landing-page #mainContent {
+  background: transparent !important;
+  position: relative !important;
+  z-index: 1 !important;
+}
+body.landing-page #mainContent > .hero {
+  background: transparent !important;
+  isolation: isolate !important;
+}
+body.landing-page #heroSlats.hero-slats {
+  display: block !important;
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100vw !important;
+  height: 100vh !important;
+  height: 100dvh !important;
+  z-index: 0 !important;
+  opacity: .24 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  overflow: hidden !important;
+  -webkit-mask-image: none !important;
+  mask-image: none !important;
+  mix-blend-mode: multiply !important;
+  pointer-events: none !important;
+}
+body.landing-page #heroSlats canvas {
+  display: block !important;
+  width: 100% !important;
+  height: 100% !important;
+}
+@media (max-width: 820px) {
+  body.landing-page #heroSlats.hero-slats { opacity: .16 !important; }
+}
