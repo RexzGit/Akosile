@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests">
-<meta name="theme-color" content="#0b0514">
+<meta name="theme-color" content="#f5f6f8">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&family=Nunito+Sans:wght@400;500;600;700;800&family=Outfit:wght@400;500;600;700&family=Playfair+Display:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Readex+Pro:wght@300;400;500;600;700&family=Sora:wght@400;500;600;700;800&family=Source+Sans+3:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&family=Urbanist:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -1399,6 +1399,7 @@ body:not([data-auth="in"]) .floating-dock{display:none !important}
 }
 </style>
   <link rel="stylesheet" href="particles.css">
+  <link rel="stylesheet" href="reference-ui.css">
 </head>
 <body>
 
@@ -1864,7 +1865,7 @@ body:not([data-auth="in"]) .floating-dock{display:none !important}
           <h3>Workspace colour</h3>
           <p>Choose an accent palette. Your financial status colours remain consistent for clarity.</p>
           <div class="theme-swatches" role="group" aria-label="Workspace colour theme">
-            <button class="theme-swatch" type="button" data-theme-choice="violet" aria-label="Violet theme" aria-pressed="true" style="background:linear-gradient(135deg,#9333ea,#6b21a8)"></button>
+            <button class="theme-swatch" type="button" data-theme-choice="violet" aria-label="Blue theme" aria-pressed="true" style="background:linear-gradient(135deg,#4c63d2,#3549b4)"></button>
             <button class="theme-swatch" type="button" data-theme-choice="ocean" aria-label="Ocean theme" aria-pressed="false" style="background:linear-gradient(135deg,#0ea5e9,#1d4ed8)"></button>
             <button class="theme-swatch" type="button" data-theme-choice="emerald" aria-label="Emerald theme" aria-pressed="false" style="background:linear-gradient(135deg,#10b981,#047857)"></button>
             <button class="theme-swatch" type="button" data-theme-choice="rose" aria-label="Rose theme" aria-pressed="false" style="background:linear-gradient(135deg,#f43f5e,#be123c)"></button>
@@ -3975,7 +3976,7 @@ const CLOUD = {
 };
 const FORECAST_DEFAULTS = { targetProfit: 2500, avgProfit: 25, workDays: 25, avgSalePrice: 75 };
 const WORKSPACE_THEMES = {
-  violet: { purple:'#9333ea', bright:'#e9d5ff', deep:'#6b21a8', indigo:'#6366f1', fuchsia:'#d946ef', rgb:'147,51,234', brightRgb:'233,213,255', deepRgb:'107,33,168', secondaryRgb:'99,102,241' },
+  violet: { purple:'#4c63d2', bright:'#e0e7ff', deep:'#3549b4', indigo:'#4263c7', fuchsia:'#7388e6', rgb:'76,99,210', brightRgb:'224,231,255', deepRgb:'53,73,180', secondaryRgb:'66,99,199' },
   ocean: { purple:'#0ea5e9', bright:'#bae6fd', deep:'#0369a1', indigo:'#2563eb', fuchsia:'#22d3ee', rgb:'14,165,233', brightRgb:'186,230,253', deepRgb:'3,105,161', secondaryRgb:'37,99,235' },
   emerald: { purple:'#10b981', bright:'#a7f3d0', deep:'#047857', indigo:'#0d9488', fuchsia:'#34d399', rgb:'16,185,129', brightRgb:'167,243,208', deepRgb:'4,120,87', secondaryRgb:'13,148,136' },
   rose: { purple:'#f43f5e', bright:'#fecdd3', deep:'#be123c', indigo:'#e11d48', fuchsia:'#fb7185', rgb:'244,63,94', brightRgb:'254,205,211', deepRgb:'190,18,60', secondaryRgb:'225,29,72' },
