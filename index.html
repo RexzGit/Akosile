@@ -1310,7 +1310,6 @@ body .toast{z-index:120}
       </div>
       <div class="previewtop layer-z1">
         <strong style="color:var(--text)">Compare the difference with and without a ledger</strong>
-        <button class="btn small" id="explodeToggle" type="button">Expand deal breakdown</button>
       </div>
 
       <!-- Sliding Panel: Automatically moves smoothly with cursor -->
@@ -2331,22 +2330,14 @@ document.querySelectorAll('.modalback').forEach(m => {
   start();
 })();
 
-/* Scroll-Driven + Toggleable Deal Breakdown Stack */
-let manualExplode = false;
+/* Scroll-Driven Deal Breakdown Stack */
 function setExplodeAmount(val) {
   const clamped = Math.min(1, Math.max(0, val));
   $('explodedPanel').style.setProperty('--explode', clamped.toFixed(3));
-  $('explodeToggle').textContent = clamped > 0.5 ? 'Collapse breakdown' : 'Expand deal breakdown';
 }
-$('explodeToggle').addEventListener('click', () => {
-  manualExplode = !manualExplode;
-  setExplodeAmount(manualExplode ? 1 : 0);
-});
 window.addEventListener('scroll', () => {
-  if (!manualExplode) {
-    const progress = Math.min(1, Math.max(0, (window.scrollY - 30) / 240));
-    setExplodeAmount(progress);
-  }
+  const progress = Math.min(1, Math.max(0, (window.scrollY - 30) / 240));
+  setExplodeAmount(progress);
 }, { passive: true });
 
 /* 4. Aceternity 3D Card Tilt */
