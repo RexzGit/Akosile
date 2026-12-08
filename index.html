@@ -169,6 +169,15 @@ nav{
   -webkit-backdrop-filter:blur(18px);
   z-index:30;
 }
+
+.ascii-wordmark{
+  position:relative;display:inline-flex;align-items:center;justify-content:flex-start;
+  width:150px;height:34px;flex:0 0 150px;overflow:hidden;isolation:isolate;
+  vertical-align:middle;
+}
+.ascii-wordmark-label{position:relative;z-index:0;white-space:nowrap;font:800 19px/1 Manrope,Inter,sans-serif;letter-spacing:-.045em;color:var(--text);opacity:.16;}
+.ascii-wordmark-canvas{position:absolute;inset:0;width:100%;height:100%;z-index:1;display:block;pointer-events:none;}
+@media(max-width:520px){.ascii-wordmark{width:126px;flex-basis:126px;height:31px}.ascii-wordmark-label{font-size:17px}}
 .brand{
   display:flex;align-items:center;gap:10px;
   font-weight:800;font-size:19px;letter-spacing:-0.03em;
@@ -1194,7 +1203,10 @@ body .toast{z-index:120}
       <div class="logo-fallback" id="logoFallbackMark">F</div>
       <canvas class="logo-glow-canvas" id="logoGlowCanvas" width="162" height="162"></canvas>
     </div>
-    <span>flipledger<span style="color:var(--purple-bright)">.</span></span>
+    <span class="ascii-wordmark" data-ascii-text="flipledger." role="img" aria-label="FlipLedger">
+      <span class="ascii-wordmark-label" aria-hidden="true">flipledger<span style="color:var(--purple-bright)">.</span></span>
+      <canvas class="ascii-wordmark-canvas" aria-hidden="true"></canvas>
+    </span>
   </a>
   <div class="navlinks">
     <a href="#categories">Niches</a>
@@ -3298,5 +3310,6 @@ void main() {
   });
 })();
 </script>
+  <script src="ascii-text.js" defer></script>
 </body>
 </html>
