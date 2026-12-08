@@ -1398,9 +1398,9 @@ body:not([data-auth="in"]) .floating-dock{display:none !important}
   .side-user-top{width:auto}
 }
 </style>
-  <link rel="stylesheet" href="particles.css">
-  <link rel="stylesheet" href="reference-ui.css">
-  <link rel="stylesheet" href="akosile-redesign.css">
+  <link rel="stylesheet" href="particles.css?v=20261208-fontfix2">
+  <link rel="stylesheet" href="reference-ui.css?v=20261208-fontfix2">
+  <link rel="stylesheet" href="akosile-redesign.css?v=20261208-fontfix2">
 </head>
 <body class="workspace-page">
 
@@ -4022,6 +4022,18 @@ function paintWorkspacePreferences() {
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', palette.deep);
   root.style.setProperty('--font-sans', WORKSPACE_FONTS[font]);
   root.style.setProperty('--font-display', WORKSPACE_FONTS[font]);
+  // Apply the chosen family directly to the page root as well as the CSS tokens.
+  // This avoids desktop engines retaining an inherited shorthand font declaration.
+  if (document.body?.classList.contains('workspace-page')) {
+    document.body.style.setProperty('font-family', WORKSPACE_FONTS[font], 'important');
+    document.body.style.setProperty('font-synthesis', 'weight style', 'important');
+  }
+  // Ask the browser to resolve the selected face immediately; font-display: swap
+  // keeps the interface readable while remote font files finish loading.
+  if (document.fonts?.load) {
+    const primaryFamily = WORKSPACE_FONTS[font].split(',')[0].trim();
+    document.fonts.load('400 16px ' + primaryFamily).catch(() => {});
+  }
   document.querySelectorAll('[data-theme-choice]').forEach(btn => btn.setAttribute('aria-pressed', String(btn.dataset.themeChoice === theme)));
   const fontSelect = $('workspaceFontSelect');
   if (fontSelect) fontSelect.value = font;
