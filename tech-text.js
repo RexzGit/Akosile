@@ -23,8 +23,19 @@
     const pointer = { x: -1000, y: -1000, inside: false };
     let glyphs = [], width = 0, height = 0, dpr = 1, raf = 0, last = 0, clock = 0, active = -1;
     let baseline = 0, fontSize = 48, fontString = '';
+    const fontCycle = [
+      "'Moqarin', sans-serif", "'BlockBlueprint', monospace", "'Transcity', sans-serif",
+      "'Runiga', serif", "'Mileast', serif", "'Qilka', sans-serif",
+      "'Graen Metal', serif", "'Dystopian Canticle', serif", "'Readex Pro', sans-serif",
+      "'Satoshi', sans-serif", "'General Sans', sans-serif", "'Cabinet Grotesk', sans-serif",
+      "'Plus Jakarta Sans', sans-serif", "'DM Sans', sans-serif", "'Manrope', sans-serif",
+      "'Space Grotesk', sans-serif", "'Outfit', sans-serif", "'Sora', sans-serif",
+      "'Urbanist', sans-serif", "'Nunito Sans', sans-serif", "'IBM Plex Sans', sans-serif",
+      "'Source Sans 3', sans-serif", "'Playfair Display', Georgia, serif"
+    ];
+    let fontIndex = 0, fontCycleElapsed = 0;
 
-    function layout() {
+    function layout(nextFamily) {
       const rect = el.getBoundingClientRect();
       if (rect.width < 4 || rect.height < 4) return false;
       width = rect.width;
@@ -36,7 +47,7 @@
       canvas.style.height = height + 'px';
 
       const style = getComputedStyle(el);
-      const family = style.fontFamily || 'Inter, sans-serif';
+      const family = nextFamily || style.fontFamily || 'Inter, sans-serif';
       const weight = style.fontWeight || '600';
       const requestedSize = parseFloat(style.fontSize) || 48;
       ctx.font = weight + ' ' + requestedSize + 'px ' + family;
@@ -73,6 +84,16 @@
       const dt = Math.min(.04, last ? (now - last) / 1000 : 1 / 60);
       last = now;
       clock += dt;
+      if (!reducedMotion.matches) {
+        fontCycleElapsed += dt;
+        if (fontCycleElapsed >= 2.65) {
+          fontCycleElapsed = 0;
+          fontIndex = (fontIndex + 1) % fontCycle.length;
+          const family = fontCycle[fontIndex];
+          document.fonts?.load?.('600 32px ' + family).catch(() => {});
+          layout(family);
+        }
+      }
       const sweepX = width * (.5 - .5 * Math.cos(clock * .55));
       active = pointer.inside ? hit(pointer.x, pointer.y) : (!reducedMotion.matches ? hit(sweepX, height * .52) : -1);
 
@@ -167,15 +188,15 @@
     const resizeObserver = new ResizeObserver(() => { if (layout()) wake(); });
     resizeObserver.observe(el);
     window.addEventListener('resize', () => { if (layout()) wake(); }, { passive: true });
-    document.fonts?.ready.then(() => { if (layout()) wake(); });
-    document.fonts?.addEventListener?.('loadingdone', () => { if (layout()) wake(); });
+    document.fonts?.ready.then(() => { if (layout(fontCycle[fontIndex])) wake(); });
+    document.fonts?.addEventListener?.('loadingdone', () => { if (layout(fontCycle[fontIndex])) wake(); });
     document.addEventListener('visibilitychange', () => {
-      if (!document.hidden) { last = 0; if (layout()) wake(); }
+      if (!document.hidden) { last = 0; if (layout(fontCycle[fontIndex])) wake(); }
     });
     if (reducedMotion.addEventListener) {
-      reducedMotion.addEventListener('change', () => { last = 0; if (layout()) wake(); });
+      reducedMotion.addEventListener('change', () => { last = 0; if (layout(fontCycle[fontIndex])) wake(); });
     }
-    if (layout()) wake();
+    if (layout(fontCycle[fontIndex])) wake();
   }
 
   function initialize() {
