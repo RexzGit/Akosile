@@ -1,0 +1,15 @@
+/* React Bits-inspired full-screen particle background */
+#particlesCanvas {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  opacity: 0.92;
+  mix-blend-mode: screen;
+}
+@media (prefers-reduced-motion: reduce) {
+  #particlesCanvas { opacity: 0.5; }
+}
