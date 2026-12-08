@@ -3034,6 +3034,7 @@ function showView(name) {
   trackEvent('view_' + name);
   const activeView = document.getElementById('view-' + name);
   if (activeView) { activeView.dataset.acAnimated = 'false'; animateWorkspaceView(activeView); }
+  if (window.foldTextReveal) window.foldTextReveal(activeView);
   if (name === 'inventory') renderInventory();
   if (name === 'overview') renderAll();
   if (name === 'calculator') calculateDeal();
