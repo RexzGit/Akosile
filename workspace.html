@@ -2993,6 +2993,7 @@ function animateWorkspaceView(view) {
     return;
   }
   const gsap = window.gsap;
+  if (window.ScrollTrigger) gsap.registerPlugin(window.ScrollTrigger);
   reveal.forEach(el => {
     if (el.dataset.acRevealDone === 'true') return;
     el.dataset.acRevealDone = 'true';
@@ -4541,6 +4542,7 @@ window.FL_onAuth = async function (user) {
   setSyncStatus(cloudDoc.fromCache && !navigator.onLine ? 'offline' : 'synced');
 
   renderAll();
+  requestAnimationFrame(() => animateWorkspaceView(document.getElementById('view-overview')));
   showCookieBanner(false);
   if (!cloudDoc.exists) { CLOUD.dirty = true; await flushCloudSave(); } // create users/{uid}
   fetchLiveNgnRate({ silent: true });
