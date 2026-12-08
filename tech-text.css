@@ -1,17 +1,26 @@
-.sectionhead [data-tech-text] {
-  display: flex;
-  align-items: center;
+/* TechText — responsive canvas heading for the workspace. */
+#wsRoot > .sectionhead > div {
   width: min(100%, 680px);
-  min-height: clamp(76px, 9vw, 112px);
-  margin: 0;
-  color: var(--text, #f4f5f7);
-  font-size: clamp(2.5rem, 5.2vw, 4.6rem);
-  line-height: 1;
-  font-weight: 600;
-  letter-spacing: -.055em;
+  min-width: 0;
 }
-.tech-text-canvas {
+#wsRoot > .sectionhead h2[data-tech-text] {
+  display: flex !important;
+  align-items: center;
+  width: 100% !important;
+  min-height: clamp(76px, 9vw, 112px);
+  margin: 0 !important;
+  overflow: visible;
+  color: #BCA7FF !important;
+  -webkit-text-fill-color: #BCA7FF !important;
+  font-size: clamp(2.35rem, 5vw, 4.25rem) !important;
+  line-height: 1 !important;
+  font-weight: 650 !important;
+  letter-spacing: -.055em !important;
+  text-shadow: 0 0 24px rgba(188, 167, 255, .2);
+}
+#wsRoot > .sectionhead h2[data-tech-text] .tech-text-canvas {
   display: block;
+  flex: 1 1 auto;
   width: 100%;
   height: 100%;
   min-height: inherit;
@@ -19,25 +28,12 @@
   user-select: none;
   cursor: crosshair;
 }
+@media (max-width: 700px) {
+  #wsRoot > .sectionhead h2[data-tech-text] {
+    min-height: 70px;
+    font-size: clamp(2.1rem, 8vw, 3.2rem) !important;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
-  .tech-text-canvas { cursor: default; }
-}
-
-/* High-contrast violet title, with enough room for the canvas renderer. */
-#wsRoot > .sectionhead > div {
-  width: min(100%, 680px);
-}
-#wsRoot > .sectionhead h2[data-tech-text] {
-  display: flex !important;
-  width: 100% !important;
-  min-height: clamp(76px, 9vw, 112px);
-  color: #BCA7FF !important;
-  -webkit-text-fill-color: #BCA7FF !important;
-  text-shadow: 0 0 24px rgba(188, 167, 255, 0.2);
-}
-#wsRoot > .sectionhead h2[data-tech-text] .tech-text-canvas {
-  display: block;
-  flex: 1 1 auto;
-  width: 100%;
-  min-height: inherit;
+  #wsRoot > .sectionhead h2[data-tech-text] .tech-text-canvas { cursor: default; }
 }
