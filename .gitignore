@@ -9,3 +9,20 @@ Thumbs.db
 node_modules/
 .env
 .env.local
+
+# Environment files and private credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.keystore
+service-account*.json
+*-firebase-adminsdk-*.json
+firebase-adminsdk*.json
+credentials/
+secrets/
+.firebase/
+firebase-debug.log
