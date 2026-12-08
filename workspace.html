@@ -3034,6 +3034,7 @@ function showView(name) {
   trackEvent('view_' + name);
   const activeView = document.getElementById('view-' + name);
   if (activeView) { activeView.dataset.acAnimated = 'false'; animateWorkspaceView(activeView); }
+  if (window.foldTextReveal) window.foldTextReveal(activeView);
   if (name === 'inventory') renderInventory();
   if (name === 'overview') renderAll();
   if (name === 'calculator') calculateDeal();
@@ -4576,6 +4577,8 @@ setTimeout(() => {
 </script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/ScrollTrigger.min.js"></script>
+  <link rel="stylesheet" href="fold-text.css">
+  <script src="fold-text.js" defer></script>
   <script src="particles.js" defer></script>
   <script src="glitch-text.js" defer></script>
 </body>

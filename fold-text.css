@@ -1,0 +1,38 @@
+/* FoldText heading presentation */
+.fold-text-sr-only {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+.fold-text-visual {
+  display: inline;
+  white-space: pre-wrap;
+}
+.fold-text-segment {
+  display: inline-block;
+  perspective: 700px;
+  vertical-align: baseline;
+}
+.fold-text-piece {
+  display: inline-block;
+  transform-origin: 50% 0%;
+  backface-visibility: hidden;
+  will-change: transform, opacity;
+}
+.fold-text-space {
+  display: inline;
+  white-space: pre;
+}
+@media (prefers-reduced-motion: reduce) {
+  .fold-text-piece {
+    transform: none !important;
+    opacity: 1 !important;
+    will-change: auto;
+  }
+}
