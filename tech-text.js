@@ -100,7 +100,7 @@
     canvas.addEventListener('pointermove',e=>{locate(e);pointer.inside=true;wake();});
     canvas.addEventListener('pointerenter',e=>{locate(e);pointer.inside=true;wake();});
     canvas.addEventListener('pointerleave',()=>{pointer.inside=false;wake();});
-    canvas.addEventListener('pointerdown',e=>{locate(e);const i=hit(pointer.x,pointer.y);if(i>=0&&!reduce){glyphs[i].velocity-=Math.max(500,size*7);for(let d=1;d<glyphs.length;d++){const kick=Math.max(0,Math.max(500,size*7)*Math.pow(.62,d));if(kick<20)break;[i-d,i+d].forEach(j=>{if(glyphs[j])glyphs[j].velocity-=kick;});}}wake();});
+    canvas.addEventListener('pointerdown',e=>{locate(e);const i=hit(pointer.x,pointer.y);if(i>=0&&!reduce){const kickBase=Math.max(500,parseFloat(getComputedStyle(el).fontSize)*7);glyphs[i].velocity-=kickBase;for(let d=1;d<glyphs.length;d++){const kick=Math.max(0,kickBase*Math.pow(.62,d));if(kick<20)break;[i-d,i+d].forEach(j=>{if(glyphs[j])glyphs[j].velocity-=kick;});}}wake();});
     const observer=new ResizeObserver(()=>{layout();wake();}); observer.observe(el);
     document.fonts?.ready.then(()=>{layout();wake();});
     document.addEventListener('visibilitychange',wake);
