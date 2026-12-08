@@ -51,7 +51,7 @@
       const dt = Math.min(.04, last ? (now-last)/1000 : 1/60); last=now; clock+=dt;
       const f = getComputedStyle(el);
       const ink = f.color;
-      const activeNow = pointer.inside ? hit(pointer.x,pointer.y) : -1;
+      const sweepX = width * (.5 - .5 * Math.cos(clock * .45));\n      const activeNow = pointer.inside ? hit(pointer.x,pointer.y) : (!reduce ? hit(sweepX,height*.52) : -1);
       if (activeNow !== active) active=activeNow;
       const fontString = ctx.font;
       ctx.setTransform(1,0,0,1,0,0); ctx.clearRect(0,0,canvas.width,canvas.height);
@@ -93,7 +93,7 @@
         if(i>=0){ ctx.strokeStyle=accent; ctx.globalAlpha=.18; ctx.strokeText(glyphs[i].ch,glyphs[i].x,baseline); ctx.globalAlpha=1; }
       }
       const moving=glyphs.some(g=>Math.abs(g.offset)>.1||Math.abs(g.velocity)>.5);
-      if((pointer.inside || moving || (!reduce && active>=0)) && !document.hidden) raf=requestAnimationFrame(draw);
+      if((pointer.inside || moving || !reduce) && !document.hidden) raf=requestAnimationFrame(draw);
     }
     function wake(){ if(!raf && !document.hidden) raf=requestAnimationFrame(draw); }
     function locate(e){const r=canvas.getBoundingClientRect();pointer.x=e.clientX-r.left;pointer.y=e.clientY-r.top;}
