@@ -1265,6 +1265,10 @@ footer{
   .floating-dock{width:calc(100% - 24px);overflow-x:auto;justify-content:flex-start}
 }
 
+/* AnimatedContent-inspired reveal motion for workspace views. */
+[data-ac-reveal]{will-change:transform,opacity}
+@media(prefers-reduced-motion:reduce){[data-ac-reveal]{will-change:auto}}
+
 /* Custom Aesthetic Bingo Display Typography for Hero & Dock */
 #top,
 #top .badge-pill,
@@ -2973,11 +2977,47 @@ function toast(msg) {
 
 /* Navigation & Views */
 
+function animateWorkspaceView(view) {
+  if (!view || view.dataset.acAnimated === 'true') return;
+  view.dataset.acAnimated = 'true';
+  const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  const targets = [
+    view.querySelector('.viewhead'),
+    ...view.querySelectorAll(':scope > .refero-rail, :scope > .quickadd-bar, :scope > .demo-banner, :scope > .stock-overview-glass, :scope > .cashflow-strip, :scope > .stats, :scope > .card, :scope > .twocol > .card, :scope > .preference-card, :scope > .table-wrap')
+  ].filter(Boolean);
+  const statCards = [...view.querySelectorAll('.stats > .stat')];
+  const reveal = [...new Set([...targets, ...statCards])];
+  if (!reveal.length) return;
+  if (reduceMotion || !window.gsap) {
+    reveal.forEach(el => { el.style.opacity='1'; el.style.transform='none'; });
+    return;
+  }
+  const gsap = window.gsap;
+  reveal.forEach(el => {
+    if (el.dataset.acRevealDone === 'true') return;
+    el.dataset.acRevealDone = 'true';
+    const rect = el.getBoundingClientRect();
+    const visible = rect.top < window.innerHeight * 0.92 && rect.bottom > 0;
+    gsap.fromTo(el,
+      { y: visible ? 22 : 34, opacity: visible ? 0 : 0.15, filter: 'blur(3px)' },
+      { y: 0, opacity: 1, filter: 'blur(0px)', duration: 0.72, delay: visible ? 0 : 0.04,
+        ease: 'power3.out', clearProps: 'transform,filter,willChange',
+        scrollTrigger: window.ScrollTrigger ? {
+          trigger: el, start: 'top 92%', once: true, toggleActions: 'play none none none'
+        } : undefined
+      }
+    );
+  });
+  if (window.ScrollTrigger) window.ScrollTrigger.refresh();
+}
+
 function showView(name) {
   document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === 'view-' + name));
   document.querySelectorAll('.sidebtn').forEach(b => b.classList.toggle('active', b.dataset.view === name));
   document.querySelectorAll('.dock-btn[data-dock]').forEach(d => d.classList.toggle('active', d.dataset.dock === name));
   trackEvent('view_' + name);
+  const activeView = document.getElementById('view-' + name);
+  if (activeView) { activeView.dataset.acAnimated = 'false'; animateWorkspaceView(activeView); }
   if (name === 'inventory') renderInventory();
   if (name === 'overview') renderAll();
   if (name === 'calculator') calculateDeal();
@@ -4517,6 +4557,8 @@ setTimeout(() => {
   if (!AUTH_RESOLVED) showAuthError('Can’t reach the sign-in service', 'Check your connection (and that firebase-auth can load from gstatic.com), then try again.');
 }, 12000);
 </script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/ScrollTrigger.min.js"></script>
   <script src="particles.js" defer></script>
 </body>
 </html>
