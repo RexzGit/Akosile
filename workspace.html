@@ -9,6 +9,22 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&family=Nunito+Sans:wght@400;500;600;700;800&family=Outfit:wght@400;500;600;700&family=Playfair+Display:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Readex+Pro:wght@300;400;500;600;700&family=Sora:wght@400;500;600;700;800&family=Source+Sans+3:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&family=Urbanist:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link href="https://api.fontshare.com/v2/css?f[]=cabinet-grotesk@400,500,700&f[]=general-sans@400,500,600,700&f[]=satoshi@400,500,600,700&display=swap" rel="stylesheet">
+<style>
+@font-face {
+  font-family: 'Moqarin';
+  src: url('https://st.1001fonts.net/download/font/moqarin.demo.otf') format('opentype');
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'BlockBlueprint';
+  src: url('https://st.1001fonts.net/download/font/blockblueprint.medium.ttf') format('truetype');
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+}
+</style>
 <meta name="robots" content="noindex, nofollow">
 
 <!-- Meta Title + Description -->
@@ -1671,6 +1687,8 @@ body:not([data-auth="in"]) .floating-dock{display:none !important}
           <select class="input preference-select" id="workspaceFontSelect" aria-label="Workspace font">
             <optgroup label="1001Fonts">
               <option value="readex">Readex Pro</option>
+              <option value="moqarin">Moqarin</option>
+              <option value="blockblueprint">BlockBlueprint</option>
             </optgroup>
             <optgroup label="Fontshare">
               <option value="satoshi">Satoshi</option>
@@ -3721,6 +3739,8 @@ const WORKSPACE_THEMES = {
 };
 const WORKSPACE_FONTS = {
   readex: "'Readex Pro', sans-serif",
+  moqarin: "'Moqarin', sans-serif",
+  blockblueprint: "'BlockBlueprint', monospace",
   satoshi: "'Satoshi', sans-serif",
   general: "'General Sans', sans-serif",
   cabinet: "'Cabinet Grotesk', sans-serif",
