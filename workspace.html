@@ -1861,22 +1861,10 @@ body:not([data-auth="in"]) .floating-dock{display:none !important}
       <div class="viewhead">
         <div><h2>Appearance</h2><p>Make your workspace feel like yours. Your choices sync with your Google account.</p></div>
       </div>
-      <div class="twocol">
-        <div class="card preference-card">
-          <h3>Workspace colour</h3>
-          <p>Choose an accent palette. Your financial status colours remain consistent for clarity.</p>
-          <div class="theme-swatches" role="group" aria-label="Workspace colour theme">
-            <button class="theme-swatch" type="button" data-theme-choice="violet" aria-label="Blue theme" aria-pressed="true" style="background:linear-gradient(135deg,#4c63d2,#3549b4)"></button>
-            <button class="theme-swatch" type="button" data-theme-choice="ocean" aria-label="Ocean theme" aria-pressed="false" style="background:linear-gradient(135deg,#0ea5e9,#1d4ed8)"></button>
-            <button class="theme-swatch" type="button" data-theme-choice="emerald" aria-label="Emerald theme" aria-pressed="false" style="background:linear-gradient(135deg,#10b981,#047857)"></button>
-            <button class="theme-swatch" type="button" data-theme-choice="rose" aria-label="Rose theme" aria-pressed="false" style="background:linear-gradient(135deg,#f43f5e,#be123c)"></button>
-            <button class="theme-swatch" type="button" data-theme-choice="amber" aria-label="Amber theme" aria-pressed="false" style="background:linear-gradient(135deg,#f59e0b,#92400e)"></button>
-          </div>
-          <div class="preference-preview" id="themePreview"><strong>Akosile workspace</strong><span>Accent colours update throughout your dashboard.</span></div>
-        </div>
+      <div class="twocol appearance-typography-only">
         <div class="card preference-card">
           <h3>Typography</h3>
-          <p>Choose a typeface for your entire workspace. Includes picks from 1001Fonts, Google Fonts and Fontshare. Fonts are loaded from their respective webfont CDNs; licence terms are checked per family.</p>
+          <p>Choose a typeface for the entire workspace. The selection applies across navigation, sidebar, dashboard, tables and controls.</p>
           <div class="glide-select" id="workspaceFontGlide" data-size="md">
             <button class="glide-select__trigger" type="button" id="workspaceFontTrigger" role="combobox" aria-haspopup="listbox" aria-expanded="false" aria-controls="workspaceFontList" aria-label="Workspace font">
               <span class="glide-select__label" id="workspaceFontLabel">Readex Pro</span>
@@ -4169,7 +4157,6 @@ function initGlideFontSelect() {
   window.addEventListener('scroll',()=>{if(menu.dataset.state==='open')positionMenu();},true);
 }
 function initAppearanceControls() {
-  document.querySelectorAll('[data-theme-choice]').forEach(btn => btn.addEventListener('click', () => updateWorkspacePreference('theme', btn.dataset.themeChoice)));
   initGlideFontSelect();
   $('resetAppearanceBtn')?.addEventListener('click', resetWorkspaceAppearance);
   paintWorkspacePreferences();
