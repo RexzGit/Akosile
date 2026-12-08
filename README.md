@@ -60,7 +60,7 @@ Use **Backups & Export** in the workspace to export CSV or a full JSON backup. T
 
 ## Personalisation
 
-Open **Appearance** in the workspace sidebar to choose a full-workspace colour theme and font. The selected palette tints the page background, panels, borders, navigation, buttons, charts, decorative effects and focus states; financial status colours remain distinct for clarity. Preferences are stored in the signed-in user's Firestore workspace document and are restored on their next sign-in. The included Readex Pro typeface is listed on [1001 Fonts](https://www.1001fonts.com/readex-pro-font.html) and is licensed under the SIL Open Font License. Other font choices use installed/system font stacks.
+Open **Appearance** in the workspace sidebar to choose a full-workspace colour theme and one of 15 web fonts. The selected palette tints the page background, panels, borders, navigation, buttons, charts, decorative effects and focus states; financial status colours remain distinct for clarity. Preferences are stored in the signed-in user's Firestore workspace document and are restored on their next sign-in. Typography includes Readex Pro (listed on [1001 Fonts](https://www.1001fonts.com/readex-pro-font.html), SIL Open Font License), three Fontshare families (Satoshi, General Sans and Cabinet Grotesk), and eleven Google Fonts families. Fontshare states its families are free for personal and commercial use under either its ITF Free Font License or the SIL Open Font License; Google Fonts families are open-licensed. The site loads the webfont files from the providers' webfont services rather than copying font files into this repository.
 
 ## Security notes
 
