@@ -336,7 +336,8 @@ nav{
   border-radius:10px;
   overflow:hidden;
 }
-.logo-fallback img{display:block;width:100%;height:100%;object-fit:contain}\n.logo-fallback{opacity:1!important;visibility:visible!important}
+.logo-fallback img{display:block;width:100%;height:100%;object-fit:contain}
+.logo-fallback{opacity:1!important;visibility:visible!important}
 .logo-glow-canvas{display:none!important}
 .brand:hover .logo{
   border-color:rgba(var(--accent-bright-rgb),0.55);
@@ -1362,9 +1363,10 @@ body .toast{z-index:120}
 .gate-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
 .gate-mark{
   width:54px;height:54px;border-radius:16px;margin:0 auto;display:grid;place-items:center;
-  background:linear-gradient(135deg,var(--purple-bright),var(--purple-deep));color:#fdfaff;font-weight:900;font-size:28px;
-  box-shadow:0 10px 36px -8px rgba(var(--accent-rgb),0.8);
+  background:#000;color:#fdfaff;font-weight:900;font-size:28px;overflow:hidden;
+  box-shadow:0 0 24px rgba(59,130,246,.22);
 }
+.gate-mark img{display:block;width:100%;height:100%;object-fit:contain;border-radius:inherit}
 .auth-spinner{
   width:26px;height:26px;margin:18px auto 0;border-radius:50%;
   border:3px solid rgba(var(--accent-bright-rgb),0.22);border-top-color:var(--purple-bright);
