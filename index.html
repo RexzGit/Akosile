@@ -1190,7 +1190,7 @@ body .toast{z-index:120}
 @media (prefers-reduced-motion: reduce){.auth-spinner{animation:none;border-top-color:rgba(192,132,252,0.22);border-right-color:var(--purple-bright)}}
 </style>
 <link rel="stylesheet" href="reference-ui.css">
-<link rel="stylesheet" href="akosile-redesign.css">
+<link rel="stylesheet" href="akosile-redesign.css?v=20261208-microslats-fullscreen">
 </head>
 <body class="landing-page">
 
@@ -2597,6 +2597,8 @@ fetchLiveNgnRate({ silent: true });
 (async function initMicroSlatsHero() {
   const container = document.getElementById('heroSlats');
   if (!container) return;
+  // Keep the WebGL canvas independent of the hero section's height and stacking context.
+  if (container.parentElement !== document.body) document.body.appendChild(container);
 
   let ogl;
   try {
