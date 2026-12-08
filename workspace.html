@@ -146,6 +146,71 @@
 .preference-card h3{margin:0 0 6px}
 .preference-card p{margin:0;color:var(--muted);font-size:13px}
 .preference-select{width:100%;max-width:360px;margin-top:12px}
+/* GlideSelect-inspired native implementation for Akosile's vanilla JS workspace. */
+.glide-select{
+  --gs-accent:var(--purple-bright);
+  --gs-surface:var(--surface-2);
+  --gs-highlight:rgba(var(--accent-rgb),0.22);
+  --gs-text:var(--text);
+  --gs-radius:12px;
+  --gs-inner-radius:8px;
+  --gs-row:34px;
+  --gs-font:13px;
+  --gs-pop:180ms;
+  --gs-glide:220ms;
+  position:relative;
+  display:inline-block;
+  width:100%;
+  max-width:360px;
+  margin-top:12px;
+  z-index:5;
+}
+.glide-select__trigger{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  width:100%;min-height:40px;padding:0 12px;
+  border:1px solid var(--border-strong);border-radius:var(--gs-inner-radius);
+  background:linear-gradient(125deg,rgba(var(--accent-rgb),0.13),var(--surface-2));
+  color:var(--gs-text);font:500 var(--gs-font)/1.2 var(--font-sans);
+  text-align:left;cursor:pointer;transition:border-color .15s,background .15s,transform .16s;
+}
+.glide-select__trigger:hover,.glide-select__trigger[aria-expanded=true]{border-color:rgba(var(--accent-bright-rgb),0.58);background:rgba(var(--accent-rgb),0.16)}
+.glide-select__trigger:active{transform:scale(.99)}
+.glide-select__trigger:focus-visible{outline:2px solid var(--purple-bright);outline-offset:3px}
+.glide-select__chevron{color:var(--muted);font-size:18px;line-height:1;transition:transform 200ms}
+.glide-select__trigger[aria-expanded=true] .glide-select__chevron{transform:rotate(180deg)}
+.glide-select__menu{
+  position:absolute;top:calc(100% + 7px);left:0;width:100%;max-height:min(360px,55vh);
+  overflow:auto;padding:5px;border:1px solid var(--border-strong);border-radius:var(--gs-radius);
+  background:color-mix(in srgb,var(--surface-2) 88%,#090511);
+  -webkit-backdrop-filter:blur(22px) saturate(1.5);backdrop-filter:blur(22px) saturate(1.5);
+  box-shadow:0 18px 42px rgba(0,0,0,.38),inset 0 1px rgba(255,255,255,.08);
+  opacity:0;transform:translateY(-5px) scale(.98);transform-origin:top left;
+  pointer-events:none;transition:opacity var(--gs-pop) cubic-bezier(.23,1,.32,1),transform var(--gs-pop) cubic-bezier(.23,1,.32,1);
+}
+.glide-select__menu[data-state=open]{opacity:1;transform:none;pointer-events:auto}
+.glide-select__list{position:relative;display:grid;gap:2px}
+.glide-select__pill{
+  position:absolute;left:0;right:0;top:0;height:var(--gs-row);border-radius:var(--gs-inner-radius);
+  background:var(--gs-highlight);border:1px solid rgba(var(--accent-bright-rgb),.13);
+  pointer-events:none;opacity:0;transform:translateY(0);
+  transition:transform var(--gs-glide) cubic-bezier(.23,1,.32,1),opacity 150ms ease;
+}
+.glide-select__list[data-live] .glide-select__pill{opacity:1}
+.glide-select__option{
+  position:relative;z-index:1;display:flex;align-items:center;gap:8px;height:var(--gs-row);
+  padding:0 10px;border-radius:var(--gs-inner-radius);color:var(--text-secondary);
+  font-size:var(--gs-font);cursor:pointer;user-select:none;transition:color .14s;
+}
+.glide-select__option:hover,.glide-select__option[aria-selected=true]{color:var(--text)}
+.glide-select__option[aria-selected=true] .glide-select__name{font-weight:700}
+.glide-select__name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.glide-select__tag{font-size:10px;color:var(--muted);opacity:.85}
+.glide-select__check{color:var(--gs-accent);visibility:hidden;font-size:14px}
+.glide-select__option[aria-selected=true] .glide-select__check{visibility:visible}
+.glide-select__group{padding:9px 9px 4px;color:var(--muted);font-size:10px;font-weight:750;letter-spacing:.09em;text-transform:uppercase}
+#workspaceFontSelect{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
+@media(prefers-reduced-motion:reduce){.glide-select__menu,.glide-select__pill,.glide-select__chevron,.glide-select__trigger{transition:none!important}}
+
 .preference-preview{margin-top:14px;padding:16px;border:1px solid var(--border-strong);border-radius:14px;background:var(--surface-2)}
 .preference-preview strong{display:block;font-size:18px;margin-bottom:4px}
 .preference-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
@@ -1800,7 +1865,16 @@ body:not([data-auth="in"]) .floating-dock{display:none !important}
         <div class="card preference-card">
           <h3>Typography</h3>
           <p>Choose a typeface for your entire workspace. Includes picks from 1001Fonts, Google Fonts and Fontshare. Fonts are loaded from their respective webfont CDNs; licence terms are checked per family.</p>
-          <select class="input preference-select" id="workspaceFontSelect" aria-label="Workspace font">
+          <div class="glide-select" id="workspaceFontGlide" data-size="md">
+            <button class="glide-select__trigger" type="button" id="workspaceFontTrigger" role="combobox" aria-haspopup="listbox" aria-expanded="false" aria-controls="workspaceFontList" aria-label="Workspace font">
+              <span class="glide-select__label" id="workspaceFontLabel">Readex Pro</span>
+              <span class="glide-select__chevron" aria-hidden="true">⌄</span>
+            </button>
+            <div class="glide-select__menu" id="workspaceFontMenu" data-state="closed" data-side="bottom" data-align="left">
+              <div class="glide-select__list" id="workspaceFontList" role="listbox" aria-label="Workspace font options"></div>
+            </div>
+          </div>
+          <select class="input preference-select" id="workspaceFontSelect" aria-label="Workspace font" tabindex="-1" aria-hidden="true">
             <optgroup label="1001Fonts">
               <option value="readex">Readex Pro</option>
               <option value="moqarin">Moqarin</option>
@@ -3911,6 +3985,14 @@ function paintWorkspacePreferences() {
   document.querySelectorAll('[data-theme-choice]').forEach(btn => btn.setAttribute('aria-pressed', String(btn.dataset.themeChoice === theme)));
   const fontSelect = $('workspaceFontSelect');
   if (fontSelect) fontSelect.value = font;
+  const glideLabel = $('workspaceFontLabel');
+  if (glideLabel && fontSelect) glideLabel.textContent = fontSelect.selectedOptions[0]?.textContent || 'Select a font';
+  document.querySelectorAll('#workspaceFontList [data-font-value]').forEach(row => {
+    const active = row.dataset.fontValue === font;
+    row.setAttribute('aria-selected', String(active));
+    const check = row.querySelector('.glide-select__check');
+    if (check) check.textContent = active ? '✓' : '';
+  });
   const preview = $('fontPreview');
   if (preview) preview.style.fontFamily = WORKSPACE_FONTS[font];
 }
@@ -3935,9 +4017,99 @@ function resetWorkspaceAppearance() {
   if (status) status.textContent = 'Default appearance restored.';
 }
 
+function initGlideFontSelect() {
+  const native = $('workspaceFontSelect');
+  const root = $('workspaceFontGlide');
+  const trigger = $('workspaceFontTrigger');
+  const menu = $('workspaceFontMenu');
+  const list = $('workspaceFontList');
+  if (!native || !root || !trigger || !menu || !list) return;
+  const close = () => {
+    menu.dataset.state = 'closed';
+    trigger.setAttribute('aria-expanded', 'false');
+    list.removeAttribute('data-live');
+  };
+  const options = [...native.children].flatMap(group => {
+    if (group.tagName === 'OPTGROUP') return [{group:group.label}, ...[...group.children].map(option => ({value:option.value,label:option.textContent}))];
+    return group.tagName === 'OPTION' ? [{value:group.value,label:group.textContent}] : [];
+  });
+  list.innerHTML = '<span class="glide-select__pill" aria-hidden="true"></span>';
+  options.forEach(item => {
+    if (item.group) {
+      const heading = document.createElement('div');
+      heading.className = 'glide-select__group';
+      heading.textContent = item.group;
+      list.append(heading);
+      return;
+    }
+    const row = document.createElement('div');
+    row.className = 'glide-select__option';
+    row.dataset.fontValue = item.value;
+    row.setAttribute('role','option');
+    row.tabIndex = -1;
+    row.innerHTML = '<span class="glide-select__name"></span><span class="glide-select__check" aria-hidden="true"></span>';
+    row.querySelector('.glide-select__name').textContent = item.label;
+    row.addEventListener('pointerenter', () => {
+      if (matchMedia('(hover:hover) and (pointer:fine)').matches) glideHighlight(row);
+    });
+    row.addEventListener('click', () => {
+      native.value = item.value;
+      updateWorkspacePreference('font', item.value);
+      close();
+      trigger.focus({preventScroll:true});
+    });
+    list.append(row);
+  });
+  function glideHighlight(row) {
+    const pill = list.querySelector('.glide-select__pill');
+    if (!pill) return;
+    const top = row.offsetTop;
+    pill.style.transform = 'translateY(' + top + 'px)';
+    list.setAttribute('data-live','');
+  }
+  trigger.addEventListener('click', () => {
+    const opening = menu.dataset.state !== 'open';
+    if (!opening) { close(); return; }
+    menu.dataset.state = 'open';
+    trigger.setAttribute('aria-expanded','true');
+    const selected = list.querySelector('[data-font-value="' + CSS.escape(native.value) + '"]');
+    if (selected) glideHighlight(selected);
+  });
+  trigger.addEventListener('keydown', event => {
+    const rows = [...list.querySelectorAll('[data-font-value]')];
+    const selectedIndex = rows.findIndex(row => row.dataset.fontValue === native.value);
+    let index = selectedIndex;
+    if (event.key === 'Escape') { close(); return; }
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      event.preventDefault();
+      if (menu.dataset.state !== 'open') {
+        menu.dataset.state = 'open';
+        trigger.setAttribute('aria-expanded','true');
+      }
+      index = Math.max(0,Math.min(rows.length - 1,(selectedIndex < 0 ? 0 : selectedIndex) + (event.key === 'ArrowDown' ? 1 : -1)));
+      glideHighlight(rows[index]);
+      rows[index].scrollIntoView({block:'nearest'});
+      rows.forEach((row,i) => row.setAttribute('aria-selected',String(i===index)));
+    } else if (event.key === 'Enter' || event.key === ' ') {
+      if (menu.dataset.state === 'open') {
+        const active = list.querySelector('[aria-selected="true"][data-font-value]');
+        if (active) active.click();
+      } else {
+        event.preventDefault();
+        trigger.click();
+      }
+    }
+  });
+  document.addEventListener('pointerdown', event => {
+    if (!root.contains(event.target)) close();
+  }, true);
+  native.addEventListener('change', () => {
+    updateWorkspacePreference('font', native.value);
+  });
+}
 function initAppearanceControls() {
   document.querySelectorAll('[data-theme-choice]').forEach(btn => btn.addEventListener('click', () => updateWorkspacePreference('theme', btn.dataset.themeChoice)));
-  $('workspaceFontSelect')?.addEventListener('change', e => updateWorkspacePreference('font', e.target.value));
+  initGlideFontSelect();
   $('resetAppearanceBtn')?.addEventListener('click', resetWorkspaceAppearance);
   paintWorkspacePreferences();
 }
