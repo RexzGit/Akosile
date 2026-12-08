@@ -7,7 +7,8 @@
 <meta name="theme-color" content="#0b0514">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&family=Nunito+Sans:wght@400;500;600;700;800&family=Outfit:wght@400;500;600;700&family=Playfair+Display:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Readex+Pro:wght@300;400;500;600;700&family=Sora:wght@400;500;600;700;800&family=Source+Sans+3:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&family=Urbanist:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://api.fontshare.com/v2/css?f[]=cabinet-grotesk@400,500,700&f[]=general-sans@400,500,600,700&f[]=satoshi@400,500,600,700&display=swap" rel="stylesheet">
 <meta name="robots" content="noindex, nofollow">
 
 <!-- Meta Title + Description -->
@@ -1675,12 +1676,29 @@ body:not([data-auth="in"]) .floating-dock{display:none !important}
         </div>
         <div class="card preference-card">
           <h3>Typography</h3>
-          <p>Choose a typeface for your entire workspace. Readex Pro is sourced from 1001Fonts and licensed under the SIL Open Font License.</p>
+          <p>Choose a typeface for your entire workspace. Includes picks from 1001Fonts, Google Fonts and Fontshare. Fonts are loaded from their respective webfont CDNs; licence terms are checked per family.</p>
           <select class="input preference-select" id="workspaceFontSelect" aria-label="Workspace font">
-            <option value="readex">Readex Pro — 1001Fonts</option>
-            <option value="inter">Inter</option>
-            <option value="system">System UI</option>
-            <option value="georgia">Georgia</option>
+            <optgroup label="1001Fonts">
+              <option value="readex">Readex Pro</option>
+            </optgroup>
+            <optgroup label="Fontshare">
+              <option value="satoshi">Satoshi</option>
+              <option value="general">General Sans</option>
+              <option value="cabinet">Cabinet Grotesk</option>
+            </optgroup>
+            <optgroup label="Google Fonts">
+              <option value="jakarta">Plus Jakarta Sans</option>
+              <option value="dm">DM Sans</option>
+              <option value="manrope">Manrope</option>
+              <option value="space">Space Grotesk</option>
+              <option value="outfit">Outfit</option>
+              <option value="sora">Sora</option>
+              <option value="urbanist">Urbanist</option>
+              <option value="nunito">Nunito Sans</option>
+              <option value="ibm">IBM Plex Sans</option>
+              <option value="source">Source Sans 3</option>
+              <option value="playfair">Playfair Display</option>
+            </optgroup>
           </select>
           <div class="preference-preview" id="fontPreview"><strong>Readable by design</strong><span>Profit, inventory and cash flow — in your preferred typeface.</span></div>
         </div>
@@ -3798,10 +3816,21 @@ const WORKSPACE_THEMES = {
   amber: { purple:'#d97706', bright:'#fde68a', deep:'#92400e', indigo:'#ea580c', fuchsia:'#f59e0b', rgb:'217,119,6', brightRgb:'253,230,138', deepRgb:'146,64,14', secondaryRgb:'234,88,12' }
 };
 const WORKSPACE_FONTS = {
-  readex: "'Readex Pro', 'Plus Jakarta Sans', Inter, ui-sans-serif, system-ui, sans-serif",
-  inter: "Inter, 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif",
-  system: "ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-  georgia: "Georgia, 'Times New Roman', serif"
+  readex: "'Readex Pro', sans-serif",
+  satoshi: "'Satoshi', sans-serif",
+  general: "'General Sans', sans-serif",
+  cabinet: "'Cabinet Grotesk', sans-serif",
+  jakarta: "'Plus Jakarta Sans', sans-serif",
+  dm: "'DM Sans', sans-serif",
+  manrope: "'Manrope', sans-serif",
+  space: "'Space Grotesk', sans-serif",
+  outfit: "'Outfit', sans-serif",
+  sora: "'Sora', sans-serif",
+  urbanist: "'Urbanist', sans-serif",
+  nunito: "'Nunito Sans', sans-serif",
+  ibm: "'IBM Plex Sans', sans-serif",
+  source: "'Source Sans 3', sans-serif",
+  playfair: "'Playfair Display', Georgia, serif"
 };
 let workspacePreferences = { theme: 'violet', font: 'readex' };
 
