@@ -988,3 +988,27 @@ body.workspace-page .appearance-typography-only .preference-card {
     max-width: 560px;
   }
 }
+
+
+/* Desktop browser typography hardening.
+   Use a simple universal selector rather than a complex :not() selector so
+   Chromium, Firefox and Safari apply the workspace font consistently. */
+body.workspace-page,
+body.workspace-page * {
+  font-family: var(--font-sans, 'Readex Pro', sans-serif) !important;
+  font-synthesis: weight style !important;
+}
+body.workspace-page h1,
+body.workspace-page h2,
+body.workspace-page h3,
+body.workspace-page h4,
+body.workspace-page .sectionhead,
+body.workspace-page .viewhead,
+body.workspace-page .card h3,
+body.workspace-page .stat label {
+  font-family: var(--font-display, 'Readex Pro', sans-serif) !important;
+}
+body.workspace-page svg,
+body.workspace-page svg * {
+  font-family: initial !important;
+}
