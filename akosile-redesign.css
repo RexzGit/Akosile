@@ -223,3 +223,52 @@ body.workspace-page .side-user-row .sync-pill{font-size:10px!important}
 @media(prefers-reduced-motion:reduce){
  body.landing-page *,body.workspace-page *{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
+
+/* Workspace-wide typography: the appearance selector controls every text surface. */
+body.workspace-page #wsRoot :not(svg):not(svg *):not(#fontPreview):not(#fontPreview *) {
+  font-family: var(--font-sans) !important;
+}
+
+/* Keep the font sample faithful to the selected face. */
+body.workspace-page #fontPreview,
+body.workspace-page #fontPreview * {
+  font-family: var(--font-sans) !important;
+}
+
+/* Stronger contrast for inventory labels and financial figures on the dark canvas. */
+body.workspace-page #inventoryRows td:nth-child(2) b,
+body.workspace-page #recentRows td:first-child b {
+  color: #f4f6fa !important;
+  font-weight: 650 !important;
+}
+
+body.workspace-page #inventoryRows td.positive,
+body.workspace-page .positive,
+body.workspace-page #statProfit,
+body.workspace-page #dealProfit,
+body.workspace-page #sellLiveProfit,
+body.workspace-page #cfIn {
+  color: #4ade80 !important;
+}
+
+body.workspace-page #inventoryRows td.negative,
+body.workspace-page .negative {
+  color: #fb7185 !important;
+}
+
+body.workspace-page #statProfitAlt,
+body.workspace-page #statInventory,
+body.workspace-page #statInventoryAlt,
+body.workspace-page #statMargin,
+body.workspace-page #dealMargin,
+body.workspace-page #dealROI,
+body.workspace-page #dealBreak,
+body.workspace-page #salesNeeded,
+body.workspace-page #cfOut,
+body.workspace-page #cfNet {
+  color: #f1f5f9 !important;
+}
+
+body.workspace-page .tablewrap tbody td {
+  color: #dce2eb;
+}
