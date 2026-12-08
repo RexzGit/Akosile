@@ -21,6 +21,8 @@
 ├── workspace.html
 ├── particles.js
 ├── particles.css
+├── reference-ui.css
+├── akosile-redesign.css
 ├── firestore.rules
 ├── README.md
 └── LICENSE
@@ -60,6 +62,10 @@ If you use this command, make sure your Firebase CLI project alias points to the
 ## Backups
 
 Use **Backups & Export** in the workspace to export CSV or a full JSON backup. The workspace also keeps a small number of in-app restore points, but those are not a substitute for downloading periodic backups.
+
+## Interface design
+
+The landing page uses a clean white layout, while the signed-in workspace uses a dark, near-black interface. Both pages share the Google Fonts, Fontshare and 1001 Fonts declarations in `akosile-redesign.css`; the workspace appearance panel retains its 23 selectable font families and saved preferences.
 
 ## Personalisation
 
