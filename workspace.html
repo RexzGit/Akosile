@@ -4024,7 +4024,6 @@ function initGlideFontSelect() {
   let active = null;
   let closeTimer;
   let instant = false;
-  const step = 35;
   const popOut = 120;
   const selectedIndex = () => rows.findIndex(row => row.dataset.fontValue === native.value);
   const highlight = index => {
@@ -4033,11 +4032,11 @@ function initGlideFontSelect() {
     if (!pill) return;
     if (active === null) { pill.style.opacity = '0'; list.removeAttribute('data-live'); return; }
     pill.style.transitionDuration = instant ? '0ms' : '';
-    pill.style.transform = 'translateY(' + (active * step) + 'px)';
+    pill.style.transform = 'translateY(' + (rows[active]?.offsetTop || 0) + 'px)';
     pill.style.opacity = '1';
     list.setAttribute('data-live','');
     instant = false;
-    rows.forEach((row,i) => row.setAttribute('aria-selected',String(i === active)));
+    trigger.setAttribute('aria-activedescendant',rows[active]?.id || '');
   };
   const positionMenu = () => {
     const rect = root.getBoundingClientRect();
@@ -4049,9 +4048,9 @@ function initGlideFontSelect() {
   const close = (animate = true) => {
     clearTimeout(closeTimer);
     trigger.setAttribute('aria-expanded','false');
-    if (!animate) { menu.dataset.state='closed'; active=null; return; }
+    if (!animate) { menu.dataset.state='closed'; highlight(null); trigger.removeAttribute('aria-activedescendant'); return; }
     menu.dataset.state='closing';
-    closeTimer=setTimeout(()=>{menu.dataset.state='closed';active=null;},popOut+20);
+    closeTimer=setTimeout(()=>{menu.dataset.state='closed';highlight(null);trigger.removeAttribute('aria-activedescendant');},popOut+20);
   };
   const pick = index => {
     const row = rows[index];
@@ -4059,6 +4058,7 @@ function initGlideFontSelect() {
     const value = row.dataset.fontValue;
     if (native.value !== value) {
       native.value=value;
+      rows.forEach(optionRow=>optionRow.setAttribute('aria-selected',String(optionRow===row)));
       updateWorkspacePreference('font',value);
       root.dataset.swap='';
       trigger.addEventListener('animationend',e=>{if(e.animationName==='gs-font-swap')delete root.dataset.swap;},{once:true});
@@ -4071,7 +4071,7 @@ function initGlideFontSelect() {
     if(item.group){const heading=document.createElement('div');heading.className='glide-select__group';heading.textContent=item.group;list.append(heading);return;}
     const row=document.createElement('div');
     row.className='glide-select__option';row.dataset.fontValue=item.value;row.id='workspace-font-'+item.value;
-    row.setAttribute('role','option');row.setAttribute('aria-selected','false');
+    row.setAttribute('role','option');row.setAttribute('aria-selected',String(item.value===native.value));
     row.innerHTML='<span class="glide-select__name"></span><span class="glide-select__check" aria-hidden="true">✓</span>';
     row.querySelector('.glide-select__name').textContent=item.label;
     row.addEventListener('pointerenter',e=>{if(e.pointerType!=='touch')highlight(rows.indexOf(row));});
