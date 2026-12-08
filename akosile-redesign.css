@@ -941,3 +941,50 @@ body.landing-page .hero-stage {
   body.landing-page #particlesCanvas { opacity: .12!important; }
   body.landing-page .hero-slats { opacity: .18!important; }
 }
+
+
+/* Desktop font consistency: apply the selected face to the complete workspace,
+   not just the central dashboard root. Keep icon artwork on its own font. */
+body.workspace-page {
+  font-family: var(--font-sans, 'Readex Pro', sans-serif) !important;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+body.workspace-page :not(svg):not(svg *):not(.lucide):not([class*="icon"]) {
+  font-family: var(--font-sans, 'Readex Pro', sans-serif) !important;
+  font-synthesis: weight style;
+}
+body.workspace-page h1,
+body.workspace-page h2,
+body.workspace-page h3,
+body.workspace-page h4,
+body.workspace-page .sectionhead,
+body.workspace-page .viewhead,
+body.workspace-page .card h3,
+body.workspace-page .stat label {
+  font-family: var(--font-display, 'Readex Pro', sans-serif) !important;
+}
+body.workspace-page .glide-select__option,
+body.workspace-page .glide-select__group,
+body.workspace-page .glide-select__trigger,
+body.workspace-page .glide-select__name {
+  font-family: var(--font-sans, 'Readex Pro', sans-serif) !important;
+}
+body.workspace-page .appearance-typography-only {
+  grid-template-columns: minmax(0, 1fr) !important;
+}
+body.workspace-page .appearance-typography-only > .preference-card,
+body.workspace-page .appearance-typography-only .preference-card {
+  width: 100%;
+  max-width: 760px;
+}
+@media (min-width: 821px) {
+  body.workspace-page #wsRoot,
+  body.workspace-page #wsRoot * {
+    font-synthesis: weight style;
+  }
+  body.workspace-page .workspaceFontGlide,
+  body.workspace-page #workspaceFontGlide {
+    max-width: 560px;
+  }
+}
