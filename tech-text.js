@@ -51,7 +51,8 @@
       const dt = Math.min(.04, last ? (now-last)/1000 : 1/60); last=now; clock+=dt;
       const f = getComputedStyle(el);
       const ink = f.color;
-      const sweepX = width * (.5 - .5 * Math.cos(clock * .45));\n      const activeNow = pointer.inside ? hit(pointer.x,pointer.y) : (!reduce ? hit(sweepX,height*.52) : -1);
+      const sweepX = width * (.5 - .5 * Math.cos(clock * .45));
+      const activeNow = pointer.inside ? hit(pointer.x,pointer.y) : (!reduce ? hit(sweepX,height*.52) : -1);
       if (activeNow !== active) active=activeNow;
       const fontString = ctx.font;
       ctx.setTransform(1,0,0,1,0,0); ctx.clearRect(0,0,canvas.width,canvas.height);
