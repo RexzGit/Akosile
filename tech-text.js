@@ -185,9 +185,9 @@
       wake();
     });
 
-    const resizeObserver = new ResizeObserver(() => { if (layout()) wake(); });
+    const resizeObserver = new ResizeObserver(() => { if (layout(fontCycle[fontIndex])) wake(); });
     resizeObserver.observe(el);
-    window.addEventListener('resize', () => { if (layout()) wake(); }, { passive: true });
+    window.addEventListener('resize', () => { if (layout(fontCycle[fontIndex])) wake(); }, { passive: true });
     document.fonts?.ready.then(() => { if (layout(fontCycle[fontIndex])) wake(); });
     document.fonts?.addEventListener?.('loadingdone', () => { if (layout(fontCycle[fontIndex])) wake(); });
     document.addEventListener('visibilitychange', () => {
