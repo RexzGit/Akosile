@@ -1025,22 +1025,48 @@ tr:hover td{background:rgba(var(--accent-rgb),0.04)}
 /* ==========================================================================
    4. ACETERNITY / 6. REACTBITS FLOATING DOCK NAVIGATION
    ========================================================================== */
+/* Frosted-glass treatment for the fixed bottom navigation dock. */
 .floating-dock{
   position:fixed;
+  isolation:isolate;
+  overflow:hidden;
   bottom:18px;
   left:50%;
   transform:translateX(-50%);
   display:flex;
   align-items:center;
   gap:6px;
-  padding:7px 10px;
+  padding:8px 11px;
   border-radius:999px;
-  background:color-mix(in srgb, rgba(24,12,42,0.88) 88%, var(--purple) 12%);
-  border:1px solid var(--border-strong);
-  backdrop-filter:blur(18px);
-  -webkit-backdrop-filter:blur(18px);
-  box-shadow:0 18px 46px rgba(6,2,14,0.82);
+  background:
+    radial-gradient(ellipse at 12% 0%, rgba(var(--accent-bright-rgb),0.24), transparent 54%),
+    radial-gradient(ellipse at 92% 100%, rgba(var(--accent-secondary-rgb),0.18), transparent 48%),
+    linear-gradient(125deg,rgba(255,255,255,0.13),rgba(var(--accent-rgb),0.12) 48%,rgba(255,255,255,0.045));
+  border:1px solid rgba(var(--accent-bright-rgb),0.28);
+  -webkit-backdrop-filter:blur(22px) saturate(1.6);
+  backdrop-filter:blur(22px) saturate(1.6);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,0.24),inset 0 0 22px rgba(255,255,255,0.045),0 18px 46px rgba(6,2,14,0.68);
   z-index:35;
+}
+.floating-dock::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:-1;
+  pointer-events:none;
+  border-radius:inherit;
+  background:linear-gradient(112deg,rgba(255,255,255,0.16),transparent 36%,transparent 72%,rgba(255,255,255,0.07));
+}
+.floating-dock .dock-btn,
+.floating-dock .dock-sep{
+  position:relative;
+  z-index:1;
+}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  .floating-dock{background:linear-gradient(125deg,rgba(var(--accent-rgb),0.34),rgba(24,12,42,0.94));}
+}
+@media(prefers-reduced-transparency:reduce){
+  .floating-dock{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(var(--accent-rgb),0.28);}
 }
 .dock-btn{
   border:0;
