@@ -286,8 +286,9 @@ async function checkPage(page, label, errors) {
     }
     if (layout.cookiePrimaryBackground !== 'rgb(200, 245, 96)') failures.push(`${label}: cookie banner primary action is not lime (${layout.cookiePrimaryBackground})`);
     if (layout.cookieDisclosureLength > 130) failures.push(`${label}: cookie notice has grown beyond its compact copy limit (${layout.cookieDisclosureLength} chars)`);
-    if (!layout.cookieDisclosureText.includes('appearance sync with Firebase') ||
-        !layout.cookieDisclosureText.includes('Usage counters stay local')) {
+    if (!layout.cookieDisclosureText.includes('Workspace and appearance sync with Firebase') ||
+        !layout.cookieDisclosureText.includes('Usage counters stay local') ||
+        !layout.cookieDisclosureText.includes('fonts/effects load externally')) {
       failures.push(`${label}: cookie notice does not accurately describe cloud sync and local usage counters`);
     }
     if (layout.viewportWidth <= 560 && layout.cookieBannerHeight > 82) {
