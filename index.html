@@ -227,7 +227,7 @@ nav{
 .navlinks a:hover{color:var(--text)}
 .navright{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 
-/* Mobbin Fintech Dual-Currency Pill + Frankfurter Live Status */
+/* Dual-currency pill + Frankfurter reference-rate status */
 .curr-control{
   display:inline-flex;
   align-items:center;
@@ -1231,7 +1231,7 @@ body .toast{z-index:120}
         <button type="button" class="curr-btn active" id="btnCurrUSD" onclick="setCurrency('USD')">$ USD</button>
         <button type="button" class="curr-btn" id="btnCurrNGN" onclick="setCurrency('NGN')">₦ NGN</button>
       </div>
-      <button type="button" class="rate-pill" id="ratePillBtn" onclick="refreshRate()" title="Live USD → NGN rate via Frankfurter API. Click to refresh.">
+      <button type="button" class="rate-pill" id="ratePillBtn" onclick="refreshRate()" title="Latest Frankfurter USD → NGN reference rate. Click to refresh." aria-label="Latest Frankfurter USD to NGN reference rate. Click to refresh.">
         <span class="live-dot loading" id="navLiveDot" aria-hidden="true"></span>
         <span id="navRateText">$1 = ₦1,355</span>
       </button>
@@ -1760,6 +1760,14 @@ function syncCurrencyLabels() {
   $('btnCurrUSD').classList.toggle('active', !isNgn);
   $('btnCurrNGN').classList.toggle('active', isNgn);
   $('navRateText').textContent = `$1 = ₦${rateRounded}`;
+  const ratePill = $('ratePillBtn');
+  const rateDescription = state.rateStatus === 'live'
+    ? `Latest Frankfurter blended reference rate${state.rateDate ? ' · observation date ' + state.rateDate : ''}`
+    : state.rateStatus === 'offline'
+      ? `Saved Frankfurter reference rate${state.rateDate ? ' · last observation ' + state.rateDate : ''} · offline`
+      : 'Loading the latest Frankfurter reference rate';
+  ratePill.title = rateDescription + '. Click to refresh.';
+  ratePill.setAttribute('aria-label', rateDescription + `. One US dollar equals ${rateStr} Nigerian naira. Click to refresh.`);
   $('heroFxBtn').textContent = `Reference rate: ₦${rateStr}`;
   $('navLiveDot').className = state.rateStatus === 'live' ? 'live-dot' : (state.rateStatus === 'offline' ? 'live-dot offline' : 'live-dot loading');
 
