@@ -1482,6 +1482,7 @@ body.workspace-page .sidebar,
 body.workspace-page .workspace {
   border-radius: 15px !important;
 }
+body.workspace-page .stats .stat,
 body.workspace-page .stat,
 body.workspace-page .spotlight-card,
 body.workspace-page .bento-card,
