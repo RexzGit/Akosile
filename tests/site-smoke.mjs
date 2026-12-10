@@ -87,7 +87,7 @@ async function checkPage(page, label, errors) {
       })(),
       featureGridTracks: (() => {
         const grid = document.querySelector('.bento-grid');
-        return grid ? getComputedStyle(grid).gridTemplateColumns.trim().split(/\\s+/).length : 0;
+        return grid ? getComputedStyle(grid).gridTemplateColumns.trim().split(/\s+/).length : 0;
       })(),
       cookieBounds: (() => {
         const banner = document.querySelector('.cookie-banner.show');
