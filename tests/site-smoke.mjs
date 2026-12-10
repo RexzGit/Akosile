@@ -367,6 +367,7 @@ try {
         landingPreset?.sellUsd !== 60 || landingPreset?.fee !== 10) {
       failures.push(`${viewport.name} landing: In-Game Items preset did not store its expected values`);
     }
+    await page.screenshot({ path: `artifacts/${viewport.name}-landing.png`, fullPage: true });
     // Legal dialog: verify open, keyboard close, and backdrop close paths.
     const legalDialog = page.locator('#legalModal');
     await page.evaluate(() => openLegalModal('privacy'));
@@ -405,8 +406,6 @@ try {
         failures.push(`${viewport.name} landing: dismissed cookie banner reappeared after reload`);
       }
     }
-    await page.screenshot({ path: `artifacts/${viewport.name}-landing.png`, fullPage: true });
-
     pageErrors.length = 0;
     await page.goto(`${baseUrl}/workspace.html`, { waitUntil: 'domcontentloaded', timeout: 30000 });
     await checkPage(page, `${viewport.name} workspace`, pageErrors);
