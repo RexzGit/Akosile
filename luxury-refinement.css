@@ -369,7 +369,7 @@ body.landing-page .cookie-banner {
 body.workspace-page,
 body.workspace-page #wsRoot {
   background:
-    radial-gradient(ellipse at 52% -22%, rgba(181,217,130,.065), transparent 42%),
+    radial-gradient(ellipse at 52% -22%, rgba(var(--accent-rgb, 181,217,130),.065), transparent 42%),
     linear-gradient(145deg, #080a0a 0%, #0b0e0e 52%, #090b0b 100%) !important;
   color: var(--lux-dark-text) !important;
 }
@@ -426,9 +426,9 @@ body.workspace-page .user-chip {
   color: #c4c9bf !important;
 }
 body.workspace-page .sync-pill {
-  background: rgba(181,217,130,.07) !important;
-  border-color: rgba(181,217,130,.19) !important;
-  color: #b6d88e !important;
+  background: rgba(var(--accent-rgb, 181,217,130),.07) !important;
+  border-color: rgba(var(--accent-rgb, 181,217,130),.19) !important;
+  color: var(--purple-bright, #b6d88e) !important;
 }
 body.workspace-page #wsRoot > .sectionhead {
   margin: 40px 0 24px !important;
@@ -494,13 +494,13 @@ body.workspace-page .sidebtn:hover {
   transform: translateX(2px);
 }
 body.workspace-page .sidebtn.active {
-  background: linear-gradient(105deg, rgba(181,217,130,.14), rgba(181,217,130,.055)) !important;
-  border-color: rgba(181,217,130,.22) !important;
+  background: linear-gradient(105deg, rgba(var(--accent-rgb, 181,217,130),.14), rgba(var(--accent-rgb, 181,217,130),.055)) !important;
+  border-color: rgba(var(--accent-rgb, 181,217,130),.22) !important;
   color: #e8f0dd !important;
 }
 body.workspace-page .sidebtn.active b,
 body.workspace-page .sidebtn.active .kbd {
-  color: #c3df9d !important;
+  color: var(--purple-bright, #c3df9d) !important;
 }
 body.workspace-page .kbd {
   background: rgba(255,255,255,.04) !important;
@@ -518,7 +518,7 @@ body.workspace-page .workspace {
   min-width: 0;
   padding: clamp(19px, 2.1vw, 31px) !important;
   background:
-    radial-gradient(ellipse at 86% 0%, rgba(181,217,130,.035), transparent 34%),
+    radial-gradient(ellipse at 86% 0%, rgba(var(--accent-rgb, 181,217,130),.035), transparent 34%),
     linear-gradient(145deg, rgba(18,22,22,.98), rgba(13,16,16,.98)) !important;
   border: 1px solid rgba(235,242,229,.105) !important;
   border-radius: 11px !important;
@@ -549,7 +549,7 @@ body.workspace-page .quickadd-bar {
 body.workspace-page .refero-rail { color: #c2c9bd !important; }
 body.workspace-page .ref-step { color: #aab2a5 !important; }
 body.workspace-page .quickadd-bar { padding: 11px !important; }
-body.workspace-page .quickadd-bar > span { color: #bbd995 !important; }
+body.workspace-page .quickadd-bar > span { color: var(--purple-bright, #bbd995) !important; }
 body.workspace-page .quickadd-bar input {
   min-height: 39px !important;
   background: rgba(0,0,0,.2) !important;
@@ -570,7 +570,7 @@ body.workspace-page .stat {
 }
 body.workspace-page .stat:hover {
   transform: translateY(-3px) !important;
-  border-color: rgba(181,217,130,.23) !important;
+  border-color: rgba(var(--accent-rgb, 181,217,130),.23) !important;
 }
 body.workspace-page .stat label {
   color: #939c90 !important;
@@ -609,7 +609,7 @@ body.workspace-page .card {
 }
 body.workspace-page .card:hover,
 body.workspace-page .panel:hover {
-  border-color: rgba(181,217,130,.18) !important;
+  border-color: rgba(var(--accent-rgb, 181,217,130),.18) !important;
   box-shadow: 0 15px 34px rgba(0,0,0,.12) !important;
 }
 body.workspace-page .card h3,
@@ -650,7 +650,7 @@ body.workspace-page td {
   font-size: 11px !important;
 }
 body.workspace-page tr:hover td {
-  background: rgba(181,217,130,.035) !important;
+  background: rgba(var(--accent-rgb, 181,217,130),.035) !important;
 }
 body.workspace-page input,
 body.workspace-page select,
@@ -665,8 +665,8 @@ body.workspace-page textarea::placeholder { color: #747e73 !important; }
 body.workspace-page input:focus,
 body.workspace-page select:focus,
 body.workspace-page textarea:focus {
-  border-color: rgba(181,217,130,.68) !important;
-  box-shadow: 0 0 0 3px rgba(181,217,130,.11) !important;
+  border-color: rgba(var(--accent-rgb, 181,217,130),.68) !important;
+  box-shadow: 0 0 0 3px rgba(var(--accent-rgb, 181,217,130),.11) !important;
   outline: none !important;
 }
 body.workspace-page .btn {
@@ -689,20 +689,20 @@ body.workspace-page .btn:hover {
   transform: translateY(-1px);
 }
 body.workspace-page .btn.primary {
-  background: var(--ak-accent, var(--lux-lime)) !important;
-  border-color: var(--ak-accent, var(--lux-lime)) !important;
-  color: var(--ak-accent-ink, var(--lux-lime-ink)) !important;
+  background: var(--purple-bright, var(--lux-lime)) !important;
+  border-color: var(--purple-bright, var(--lux-lime)) !important;
+  color: var(--lux-lime-ink) !important;
   font-weight: 750 !important;
 }
 body.workspace-page .btn.primary:hover {
   filter: brightness(1.08);
-  color: var(--ak-accent-ink, var(--lux-lime-ink)) !important;
+  color: var(--lux-lime-ink) !important;
 }
 body.workspace-page .btn.danger {
   color: #ff9b9f !important;
   border-color: rgba(255,130,146,.22) !important;
 }
-body.workspace-page .linkbtn { color: #c1dc9a !important; }
+body.workspace-page .linkbtn { color: var(--purple-bright, #c1dc9a) !important; }
 body.workspace-page .modal,
 body.workspace-page .modal-content,
 body.workspace-page .gate-card,
@@ -726,7 +726,7 @@ body.workspace-page .auth-overlay {
 }
 body.workspace-page .toast {
   background: #1c2420 !important;
-  border: 1px solid rgba(181,217,130,.22) !important;
+  border: 1px solid rgba(var(--accent-rgb, 181,217,130),.22) !important;
   border-radius: 7px !important;
   color: #eff4e9 !important;
   box-shadow: 0 16px 45px rgba(0,0,0,.35) !important;
@@ -741,7 +741,7 @@ body.workspace-page .glide-select__option {
 }
 body.workspace-page .glide-select__option:hover,
 body.workspace-page .glide-select__option[aria-selected="true"] {
-  background: rgba(181,217,130,.12) !important;
+  background: rgba(var(--accent-rgb, 181,217,130),.12) !important;
   color: #eff5e7 !important;
 }
 body.workspace-page .view { scroll-margin-top: 100px; }
@@ -753,7 +753,7 @@ body.workspace-page .empty-state {
   color: #8f998d !important;
 }
 body.workspace-page :focus-visible {
-  outline: 2px solid rgba(181,217,130,.82) !important;
+  outline: 2px solid rgba(var(--accent-rgb, 181,217,130),.82) !important;
   outline-offset: 3px !important;
 }
 
@@ -764,7 +764,7 @@ body.landing-page ::selection {
 }
 body.workspace-page ::selection {
   color: #10140d;
-  background: #c2dc9f;
+  background: var(--purple-bright, #c2dc9f);
 }
 body.landing-page a,
 body.workspace-page a {
