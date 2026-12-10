@@ -79,6 +79,10 @@ async function checkPage(page, label, errors) {
     return {
       viewportWidth: window.innerWidth,
       viewportHeight: window.innerHeight,
+      unnamedButtons: [...document.querySelectorAll('button')].filter(button => {
+        const text = (button.innerText || button.textContent || '').replace(/\s+/g, ' ').trim();
+        return !text && !button.getAttribute('aria-label') && !button.getAttribute('title');
+      }).map(button => button.outerHTML.slice(0, 180)),
       documentWidth: document.documentElement.scrollWidth,
       bodyWidth: document.body.scrollWidth,
       landingBackground: getComputedStyle(document.body).backgroundColor,
@@ -338,6 +342,9 @@ async function checkPage(page, label, errors) {
     if (layout.workspaceButtonRadius !== '999px') failures.push(`${label}: workspace action buttons are not pill-shaped (${layout.workspaceButtonRadius})`);
     if (layout.workspaceCardRadius !== '13px') failures.push(`${label}: workspace metric cards are not using the refined radius (${layout.workspaceCardRadius})`);
     if (layout.fontOptions < 23) failures.push(`${label}: expected workspace font choices were not found (got ${layout.fontOptions})`);
+  }
+  if (layout.unnamedButtons?.length) {
+    failures.push(`${label}: icon-only buttons lack an accessible name: ${layout.unnamedButtons.join(' | ')}`);
   }
   if (errors.length) failures.push(...errors.map(message => `${label}: uncaught page error: ${message}`));
   results.push({ label, ...layout, pageErrors: errors });
