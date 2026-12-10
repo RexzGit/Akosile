@@ -260,7 +260,7 @@ body.landing-page .orbit-item {
   transition: transform .35s var(--lux-ease), border-color .25s ease, box-shadow .25s ease !important;
 }
 body.landing-page .orbit-item:hover {
-  transform: translateY(-4px) scale(1.015) !important;
+  /* Preserve the inline orbit transform applied by initOrbit(). */
   border-color: rgba(132,166,94,.42) !important;
   box-shadow: 0 14px 28px rgba(30,38,24,.12) !important;
 }
