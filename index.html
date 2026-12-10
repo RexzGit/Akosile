@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1437,7 +1438,7 @@ body .toast{z-index:120}
 
 <!-- Cookie & Local Storage Consent Banner -->
 <div class="cookie-banner" id="cookieBanner" role="region" aria-label="Cookie and storage preferences">
-  <p>À𐌊Ọ𐌔Í𐌋Ẹ saves your workspace privately to your Google account and keeps small preferences (currency, cookie choice) in your browser. Optional anonymous usage counters help us improve speed.</p>
+  <p>Your workspace syncs through Firebase. This device stores small preferences and optional usage counters locally; those counters are not sent to a server. Fonts and interface effects may load from Google Fonts, Fontshare and jsDelivr.</p>
   <div style="display:flex;gap:8px;flex-wrap:wrap">
     <button class="btn small" type="button" onclick="saveCookieChoice('essential')">Essential only</button>
     <button class="btn primary small" type="button" onclick="saveCookieChoice('all')">Accept all</button>
@@ -1626,29 +1627,38 @@ try {
 async function fetchLiveNgnRate({ silent = true } = {}) {
   const dot = $('navLiveDot');
   if (dot) dot.className = 'live-dot loading';
+
   try {
-    let rate = null;
-    let dateStr = '';
-    const res = await fetch(FRANKFURTER_PRIMARY, { cache: 'no-store' });
-    if (res.ok) {
-      const data = await res.json();
-      if (data && Number.isFinite(Number(data.rate))) {
-        rate = Number(data.rate);
-        dateStr = sanitizeText(data.date || '', 24);
+
+    const tryEndpoint = async url => {
+      const controller = typeof AbortController === 'function' ? new AbortController() : null;
+      const timeoutId = controller ? window.setTimeout(() => controller.abort(), 4500) : null;
+      try {
+        const response = await fetch(url, {
+          cache: 'no-store',
+          ...(controller ? { signal: controller.signal } : {})
+        });
+        if (!response.ok) return null;
+        const payload = await response.json();
+        const item = Array.isArray(payload) ? payload[0] : payload;
+        const rate = Number(item?.rate);
+        if (!Number.isFinite(rate) || rate <= 0 || rate > 1000000) return null;
+        return { rate, date: sanitizeText(item?.date || '', 24) };
+      } catch {
+        return null;
+      } finally {
+        if (timeoutId !== null) window.clearTimeout(timeoutId);
       }
+    };
+
+    let result = null;
+    for (const endpoint of [FRANKFURTER_PRIMARY, FRANKFURTER_BACKUP]) {
+      result = await tryEndpoint(endpoint);
+      if (result) break;
     }
-    if (!rate) {
-      const res2 = await fetch(FRANKFURTER_BACKUP, { cache: 'no-store' });
-      if (res2.ok) {
-        const list = await res2.json();
-        const item = Array.isArray(list) ? list[0] : list;
-        if (item && Number.isFinite(Number(item.rate))) {
-          rate = Number(item.rate);
-          dateStr = sanitizeText(item.date || '', 24);
-        }
-      }
-    }
-    if (!rate || rate <= 0) throw new Error('Invalid Frankfurter rate payload');
+    if (!result) throw new Error('Both exchange-rate endpoints failed or returned invalid data.');
+    const { rate, date: dateStr } = result;
+
     state.liveFrankfurterRate = rate;
     state.ngnRate = rate;
     state.rateStatus = 'live';
@@ -1798,12 +1808,13 @@ function trackEvent(eventName) {
 
 /* Cookie & Storage Consent Banner */
 function showCookieBanner(force = false) {
-  const saved = localStorage.getItem(COOKIE_KEY);
+  let saved = null;
+  try { saved = localStorage.getItem(COOKIE_KEY); } catch {}
   if (force || !saved) $('cookieBanner').classList.add('show');
 }
 
 function saveCookieChoice(choice) {
-  localStorage.setItem(COOKIE_KEY, choice === 'all' ? 'all' : 'essential');
+  try { localStorage.setItem(COOKIE_KEY, choice === 'all' ? 'all' : 'essential'); } catch {}
   $('cookieBanner').classList.remove('show');
   if (choice === 'all') trackEvent('consent_accepted');
   toast('Preferences saved.');
@@ -1814,11 +1825,11 @@ function openLegalModal(type) {
   if (type === 'privacy') {
     $('legalTitle').textContent = 'Privacy Policy';
     $('legalContent').innerHTML = `
-      <p><b>1. Your private workspace:</b> À𐌊Ọ𐌔Í𐌋Ẹ uses Google Sign-In to identify you. Your inventory, supplies, currency preferences, rates and save points are stored in a private document tied to your Google account (Firebase / Cloud Firestore). Security rules allow only you to read or write it. We do not sell or share your data.</p>
-      <p><b>2. What we receive from Google:</b> your account ID, display name, email address and profile photo, used only to show who is signed in and to locate your workspace.</p>
-      <p><b>3. Live Exchange Rates:</b> À𐌊Ọ𐌔Í𐌋Ẹ requests public USD → NGN exchange rates from <code>api.frankfurter.dev</code> without sending personal identifiers.</p>
-      <p><b>4. Browser storage:</b> small preferences (cookie choice, display currency) stay in your browser. Signing out clears the offline copy of your workspace from this device.</p>
-      <p><b>5. Full control:</b> export your records as CSV or JSON at any time, or clear your data from the workspace.</p>
+      <p><b>1. Account and workspace:</b> Google Sign-In is provided through Firebase Authentication. Inventory, expenses, preferences, exchange-rate details and restore points are stored in a Firestore document associated with the signed-in Firebase user ID. The project’s Firestore rules are intended to restrict each user to their own document. We do not sell workspace records.</p>
+      <p><b>2. External services:</b> authentication and cloud storage use Google Firebase. Public USD/NGN rate requests go to Frankfurter. Web fonts and interface effects may be requested from Google Fonts, Fontshare, 1001 Fonts and jsDelivr. Those providers receive normal connection/request information (which can include IP address and browser details); their own privacy terms apply.</p>
+      <p><b>3. Browser storage:</b> display and consent preferences are stored on this device. Firestore may also keep an offline cache in this browser; signing out attempts to clear that cache. Storage access can be restricted by browser privacy settings.</p>
+      <p><b>4. Optional counters:</b> optional usage counters are stored locally in this browser only. This version does not send those counters to an analytics server.</p>
+      <p><b>5. Backups and control:</b> export records from Backups &amp; Export. Clearing items in the workspace removes those records from the saved workspace; a dedicated account-deletion feature is not currently provided.</p>
     `;
   } else {
     $('legalTitle').textContent = 'Terms & Conditions';
@@ -1833,6 +1844,28 @@ function openLegalModal(type) {
 }
 
 function downloadSiteFile(kind) {
+  const origin = location.origin && location.origin !== 'null' ? location.origin : '';
+  if (!origin) {
+    toast('Open À𐌊Ọ𐌔Í𐌋Ẹ from its hosted HTTPS address to generate site files.');
+    return;
+  }
+  const isSitemap = kind === 'sitemap';
+  const content = isSitemap
+    ? `<?xml version="1.0" encoding="UTF-8"?>\\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\\n  <url><loc>${origin}/</loc><changefreq>weekly</changefreq><priority>1.0</priority></url>\\n</urlset>`
+    : `User-agent: *\\nAllow: /\\nSitemap: ${origin}/sitemap.xml\\n`;
+  const blob = new Blob([content], { type: isSitemap ? 'application/xml' : 'text/plain' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = isSitemap ? 'sitemap.xml' : 'robots.txt';
+  a.hidden = true;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  window.setTimeout(() => URL.revokeObjectURL(url), 10000);
+  toast(`Downloaded ${a.download}`);
+}
+
   const origin = location.origin && location.origin !== 'null' ? location.origin : 'https://À𐌊Ọ𐌔Í𐌋Ẹapp';
   const isSitemap = kind === 'sitemap';
   const content = isSitemap
