@@ -204,11 +204,42 @@ try {
     page.on('pageerror', error => pageErrors.push(error.message));
     await page.goto(baseUrl, { waitUntil: 'domcontentloaded', timeout: 30000 });
     await checkPage(page, `${viewport.name} landing`, pageErrors);
+    const landingPreset = await page.evaluate(() => {
+      const start = window.FL_start;
+      const track = window.trackEvent;
+      window.FL_start = () => {};
+      window.trackEvent = () => {};
+      try {
+        loadOrbitPreset('Rare Game Cosmetic', 'In-Game Items', 35, 60, 10);
+        return JSON.parse(sessionStorage.getItem('fl_pending_preset') || 'null');
+      } finally {
+        window.FL_start = start;
+        window.trackEvent = track;
+      }
+    });
+    if (landingPreset?.category !== 'In-Game Items' || landingPreset?.costUsd !== 35 ||
+        landingPreset?.sellUsd !== 60 || landingPreset?.fee !== 10) {
+      failures.push(`${viewport.name} landing: In-Game Items preset did not store its expected values`);
+    }
     await page.screenshot({ path: `artifacts/${viewport.name}-landing.png`, fullPage: true });
 
     pageErrors.length = 0;
     await page.goto(`${baseUrl}/workspace.html`, { waitUntil: 'domcontentloaded', timeout: 30000 });
     await checkPage(page, `${viewport.name} workspace`, pageErrors);
+    const workspacePreset = await page.evaluate(() => {
+      loadOrbitPreset('Rare Game Cosmetic', 'In-Game Items', 35, 60, 10);
+      return {
+        name: document.querySelector('#dealName')?.value,
+        category: document.querySelector('#dealCategory')?.value,
+        cost: Number(document.querySelector('#dealCost')?.value),
+        sell: Number(document.querySelector('#dealSell')?.value),
+        fee: Number(document.querySelector('#dealFee')?.value)
+      };
+    });
+    if (workspacePreset.name !== 'Rare Game Cosmetic' || workspacePreset.category !== 'In-Game Items' ||
+        workspacePreset.cost !== 35 || workspacePreset.sell !== 60 || workspacePreset.fee !== 10) {
+      failures.push(`${viewport.name} workspace: In-Game Items preset did not populate the calculator correctly`);
+    }
     await page.screenshot({ path: `artifacts/${viewport.name}-workspace.png`, fullPage: true });
     await page.close();
   }
