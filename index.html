@@ -2238,7 +2238,7 @@ document.querySelectorAll('.modalback').forEach(m => {
   const setSplit = pct => {
     targetSplit = Math.min(94, Math.max(6, pct));
     box.setAttribute('aria-valuenow', String(Math.round(targetSplit)));
-    if (reduceSplitMotion) {
+    if (reduceSplitMotion || document.hidden) {
       currentSplit = targetSplit;
       box.style.setProperty('--split', currentSplit.toFixed(2) + '%');
       return;
