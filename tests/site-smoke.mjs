@@ -124,14 +124,19 @@ async function checkPage(page, label, errors) {
     if (!layout.revealReady || !layout.heroRevealed) failures.push(`${label}: hero fade-up did not become visible`);
     if (layout.revealReady) {
       const revealStats = await page.evaluate(async () => {
+        const previousScrollBehavior = document.documentElement.style.scrollBehavior;
+        document.documentElement.style.scrollBehavior = 'auto';
         const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
-        const step = Math.max(260, Math.round(window.innerHeight * 0.68));
+        const step = Math.max(240, Math.round(window.innerHeight * 0.58));
         for (let y = 0; y <= maxScroll; y += step) {
-          window.scrollTo(0, y);
-          await new Promise(resolveWait => setTimeout(resolveWait, 130));
+          window.scrollTo({ top: y, left: 0, behavior: 'instant' });
+          await new Promise(resolveWait => requestAnimationFrame(() =>
+            requestAnimationFrame(resolveWait)
+          ));
+          await new Promise(resolveWait => setTimeout(resolveWait, 100));
         }
-        window.scrollTo(0, maxScroll);
-        await new Promise(resolveWait => setTimeout(resolveWait, 250));
+        window.scrollTo({ top: maxScroll, left: 0, behavior: 'instant' });
+        await new Promise(resolveWait => setTimeout(resolveWait, 350));
         const visibleTargets = [...document.querySelectorAll('.lux-reveal')]
           .filter(element => !element.hidden && element.getBoundingClientRect().height > 0);
         return {
@@ -142,7 +147,10 @@ async function checkPage(page, label, errors) {
       if (revealStats.revealed !== revealStats.total) {
         failures.push(`${label}: scroll reveals incomplete (${revealStats.revealed}/${revealStats.total})`);
       }
-      await page.evaluate(() => window.scrollTo(0, 0));
+      await page.evaluate(() => {
+        window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+        document.documentElement.style.scrollBehavior = '';
+      });
       await page.waitForTimeout(180);
     }
   } else {
