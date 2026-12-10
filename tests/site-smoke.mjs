@@ -102,6 +102,7 @@ async function checkPage(page, label, errors) {
       nicheDescriptions: [...document.querySelectorAll('#categories .orbit-item span')].map(el => el.textContent.trim()),
       marqueeCopy: document.querySelector('.marquee-track')?.textContent?.replace(/\s+/g, ' ').trim() || '',
       heroDemoLabel: document.querySelector('#heroCard .ba-after .ba-tag')?.textContent?.trim() || '',
+      heroTrustCopy: document.querySelector('.hero .micro')?.textContent?.replace(/\s+/g, ' ').trim() || '',
       sampleProfitLabel: [...document.querySelectorAll('#heroCard svg text')].find(el => el.textContent.trim() === 'SAMPLE PROFIT')?.textContent?.trim() || '',
       landingNavLinksDisplay: (() => {
         const links = document.querySelector('body.landing-page nav .navlinks');
@@ -292,6 +293,11 @@ async function checkPage(page, label, errors) {
         failures.push(`${label}: marquee contains unsupported live-source or marketplace-margin claims`);
       }
       if (!layout.sampleProfitLabel) failures.push(`${label}: illustrative profit in the ledger artwork is not labelled as a sample`);
+      if (!layout.heroTrustCopy.includes('Private Google sign-in') ||
+          !layout.heroTrustCopy.includes('Offline edits sync when you reconnect') ||
+          /No sign.?up required|Works offline in your browser/i.test(layout.heroTrustCopy)) {
+        failures.push(`${label}: hero trust copy does not match the actual sign-in and offline-sync behavior`);
+      }
     }
     if (!layout.headingText) failures.push(`${label}: landing hero heading is missing`);
     if (layout.landingBackground !== 'rgb(10, 10, 10)') failures.push(`${label}: landing page is not using the dark commerce background (${layout.landingBackground})`);
