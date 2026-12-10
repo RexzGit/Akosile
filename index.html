@@ -2234,9 +2234,16 @@ document.querySelectorAll('.modalback').forEach(m => {
   let targetSplit = 64;
   let currentSplit = 64;
 
+  const reduceSplitMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
   const setSplit = pct => {
     targetSplit = Math.min(94, Math.max(6, pct));
     box.setAttribute('aria-valuenow', String(Math.round(targetSplit)));
+    if (reduceSplitMotion) {
+      currentSplit = targetSplit;
+      box.style.setProperty('--split', currentSplit.toFixed(2) + '%');
+      return;
+    }
+    scheduleSplitFrame();
   };
 
   const updateFromClientX = clientX => {
@@ -2268,18 +2275,37 @@ document.querySelectorAll('.modalback').forEach(m => {
   });
 
   let splitRaf = null;
-  function smoothLoop() {
-    splitRaf = null;
-    if (document.hidden) return;
-    currentSplit += (targetSplit - currentSplit) * 0.18;
-    box.style.setProperty('--split', currentSplit.toFixed(2) + '%');
+  const splitEpsilon = 0.04;
+  box.style.setProperty('--split', currentSplit.toFixed(2) + '%');
+
+  function scheduleSplitFrame() {
+    if (reduceSplitMotion || document.hidden || splitRaf ||
+        Math.abs(targetSplit - currentSplit) < splitEpsilon) return;
     splitRaf = requestAnimationFrame(smoothLoop);
   }
+
+  function smoothLoop() {
+    splitRaf = null;
+    if (document.hidden || reduceSplitMotion) return;
+    const difference = targetSplit - currentSplit;
+    if (Math.abs(difference) < splitEpsilon) {
+      currentSplit = targetSplit;
+      box.style.setProperty('--split', currentSplit.toFixed(2) + '%');
+      return;
+    }
+    currentSplit += difference * 0.18;
+    box.style.setProperty('--split', currentSplit.toFixed(2) + '%');
+    scheduleSplitFrame();
+  }
+
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden && splitRaf) { cancelAnimationFrame(splitRaf); splitRaf = null; }
-    else if (!splitRaf && !document.hidden) { splitRaf = requestAnimationFrame(smoothLoop); }
+    if (document.hidden && splitRaf) {
+      cancelAnimationFrame(splitRaf);
+      splitRaf = null;
+    } else if (!document.hidden) {
+      scheduleSplitFrame();
+    }
   });
-  splitRaf = requestAnimationFrame(smoothLoop);
 })();
 
 /* Background: Cursor-Reactive Dithered Particle Matrix & Scroll Streaks */
