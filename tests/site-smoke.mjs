@@ -391,7 +391,9 @@ try {
     }
     const consentBanner = page.locator('body.landing-page .cookie-banner');
     const consentChoice = page.locator('body.landing-page .cookie-banner .btn').first();
-    if (await consentBanner.isVisible()) {
+    if (!(await consentBanner.isVisible())) {
+      failures.push(`${viewport.name} landing: first-visit cookie consent banner was hidden`);
+    } else {
       await consentChoice.click();
       await page.waitForFunction(() => {
         const banner = document.querySelector('body.landing-page .cookie-banner');
