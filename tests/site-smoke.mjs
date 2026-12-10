@@ -407,6 +407,37 @@ try {
     if (!currencySwitch.ngnActive || !currencySwitch.usdActive) {
       failures.push(`${viewport.name} landing: USD/NGN switcher did not update its active segment correctly`);
     }
+    const landingFallback = await page.evaluate(() => {
+      const previous = { status: state.rateStatus, date: state.rateDate, rate: state.ngnRate };
+      state.rateStatus = 'offline';
+      state.rateDate = '';
+      syncCurrencyLabels();
+      const fallback = {
+        nav: document.querySelector('#navRateText')?.textContent || '',
+        aria: document.querySelector('#ratePillBtn')?.getAttribute('aria-label') || '',
+        button: document.querySelector('#heroFxBtn')?.textContent || ''
+      };
+      state.rateDate = '2026-12-01';
+      syncCurrencyLabels();
+      const cached = {
+        aria: document.querySelector('#ratePillBtn')?.getAttribute('aria-label') || '',
+        button: document.querySelector('#heroFxBtn')?.textContent || ''
+      };
+      state.rateStatus = previous.status;
+      state.rateDate = previous.date;
+      state.ngnRate = previous.rate;
+      syncCurrencyLabels();
+      return { fallback, cached };
+    });
+    if (!landingFallback.fallback.nav.includes('≈') ||
+        !landingFallback.fallback.aria.includes('built-in fallback estimate') ||
+        !landingFallback.fallback.button.includes('Fallback estimate')) {
+      failures.push(`${viewport.name} landing: offline built-in fallback is not clearly labelled as approximate`);
+    }
+    if (!landingFallback.cached.aria.includes('Saved Frankfurter reference rate') ||
+        !landingFallback.cached.button.includes('Cached reference')) {
+      failures.push(`${viewport.name} landing: dated offline reference is not identified as cached`);
+    }
     const landingPreset = await page.evaluate(() => {
       const start = window.FL_start;
       const track = window.trackEvent;
@@ -541,6 +572,51 @@ try {
     }
     if (!(await page.evaluate(() => document.activeElement?.id === 'ratePillBtn'))) {
       failures.push(`${viewport.name} workspace: closing the reference-rate dialog did not restore focus`);
+    }
+    const workspaceFallback = await page.evaluate(() => {
+      const previous = {
+        status: state.rateStatus,
+        date: state.rateDate,
+        rate: state.ngnRate,
+        liveRate: state.liveFrankfurterRate
+      };
+      state.rateStatus = 'offline';
+      state.rateDate = '';
+      syncCurrencyLabels();
+      const fallback = {
+        title: document.querySelector('#fxSourceTitle')?.textContent || '',
+        source: document.querySelector('#fxSourceMeta')?.textContent || '',
+        refLabel: document.querySelector('#refFxLabel')?.textContent || '',
+        nav: document.querySelector('#navRateText')?.textContent || '',
+        aria: document.querySelector('#ratePillBtn')?.getAttribute('aria-label') || '',
+        chip: document.querySelector('#applyLiveChip')?.textContent || ''
+      };
+      state.rateDate = '2026-12-01';
+      syncCurrencyLabels();
+      const cached = {
+        title: document.querySelector('#fxSourceTitle')?.textContent || '',
+        source: document.querySelector('#fxSourceMeta')?.textContent || '',
+        refLabel: document.querySelector('#refFxLabel')?.textContent || ''
+      };
+      state.rateStatus = previous.status;
+      state.rateDate = previous.date;
+      state.ngnRate = previous.rate;
+      state.liveFrankfurterRate = previous.liveRate;
+      syncCurrencyLabels();
+      return { fallback, cached };
+    });
+    if (!workspaceFallback.fallback.title.includes('Built-in fallback estimate') ||
+        !workspaceFallback.fallback.source.includes('not a current quote') ||
+        !workspaceFallback.fallback.refLabel.includes('Fallback estimate') ||
+        !workspaceFallback.fallback.nav.includes('≈') ||
+        !workspaceFallback.fallback.aria.includes('built-in fallback estimate') ||
+        !workspaceFallback.fallback.chip.includes('Built-in fallback estimate')) {
+      failures.push(`${viewport.name} workspace: undated offline value is not clearly labelled as a fallback estimate`);
+    }
+    if (!workspaceFallback.cached.title.includes('Cached Frankfurter reference rate') ||
+        !workspaceFallback.cached.source.includes('2026-12-01') ||
+        !workspaceFallback.cached.refLabel.includes('Cached reference')) {
+      failures.push(`${viewport.name} workspace: dated offline reference is not clearly labelled as cached`);
     }
     const workspacePreset = await page.evaluate(() => {
       loadOrbitPreset('Rare Game Cosmetic', 'In-Game Items', 35, 60, 10);
