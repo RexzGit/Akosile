@@ -116,6 +116,11 @@ async function checkPage(page, label, errors) {
         const rect = banner.getBoundingClientRect();
         return { left: rect.left, right: rect.right, top: rect.top, bottom: rect.bottom, width: rect.width, height: rect.height };
       })(),
+      cookiePrimaryBackground: (() => {
+        const button = document.querySelector('.cookie-banner .btn.primary');
+        return button ? getComputedStyle(button).backgroundColor : null;
+      })(),
+      cookieDisclosureLength: document.querySelector('.cookie-banner p')?.textContent?.trim()?.length ?? 0,
       headingText: heading?.innerText?.trim() || '',
       slatsPosition: slats ? getComputedStyle(slats).position : null,
       slatsZ: slats ? Number(getComputedStyle(slats).zIndex) : null,
@@ -194,6 +199,8 @@ async function checkPage(page, label, errors) {
     if (layout.cookieBounds && (layout.cookieBounds.left < -1 || layout.cookieBounds.right > layout.viewportWidth + 1 || layout.cookieBounds.top < -1 || layout.cookieBounds.bottom > layout.viewportHeight + 1)) {
       failures.push(`${label}: cookie banner extends outside the viewport`);
     }
+    if (layout.cookiePrimaryBackground !== 'rgb(200, 245, 96)') failures.push(`${label}: cookie banner primary action is not lime (${layout.cookiePrimaryBackground})`);
+    if (layout.cookieDisclosureLength > 200) failures.push(`${label}: cookie notice has grown beyond its compact copy limit (${layout.cookieDisclosureLength} chars)`);
     if (layout.slatsPosition !== 'fixed') failures.push(`${label}: slats are not fixed to the viewport`);
     if (!(layout.shellZ > layout.slatsZ)) failures.push(`${label}: slat layer does not sit below page content`);
     if (!layout.slatsCanvas && !layout.slatsFallback) failures.push(`${label}: slat canvas has neither WebGL nor CSS fallback`);
