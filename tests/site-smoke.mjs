@@ -281,12 +281,12 @@ async function checkPage(page, label, errors) {
       failures.push(`${label}: cookie banner extends outside the viewport`);
     }
     if (layout.cookiePrimaryBackground !== 'rgb(200, 245, 96)') failures.push(`${label}: cookie banner primary action is not lime (${layout.cookiePrimaryBackground})`);
-    if (layout.cookieDisclosureLength > 160) failures.push(`${label}: cookie notice has grown beyond its compact copy limit (${layout.cookieDisclosureLength} chars)`);
-    if (!layout.cookieDisclosureText.includes('appearance preferences sync with Firebase') ||
-        !layout.cookieDisclosureText.includes('Usage counters stay on-device')) {
+    if (layout.cookieDisclosureLength > 130) failures.push(`${label}: cookie notice has grown beyond its compact copy limit (${layout.cookieDisclosureLength} chars)`);
+    if (!layout.cookieDisclosureText.includes('appearance sync with Firebase') ||
+        !layout.cookieDisclosureText.includes('Usage counters stay local')) {
       failures.push(`${label}: cookie notice does not accurately describe cloud sync and local usage counters`);
     }
-    if (layout.viewportWidth <= 560 && layout.cookieBannerHeight > 100) {
+    if (layout.viewportWidth <= 560 && layout.cookieBannerHeight > 82) {
       failures.push(`${label}: mobile consent banner is still too tall (${layout.cookieBannerHeight}px)`);
     }
     if (layout.slatsPosition !== 'fixed') failures.push(`${label}: slats are not fixed to the viewport`);
