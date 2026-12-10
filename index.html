@@ -1228,8 +1228,8 @@ body .toast{z-index:120}
     <!-- 3. Mobbin Fintech Dual-Currency Switcher + Frankfurter NGN Reference Rate Pill -->
     <div class="curr-control" role="group" aria-label="Currency switcher">
       <div class="curr-seg">
-        <button type="button" class="curr-btn active" id="btnCurrUSD" onclick="setCurrency('USD')">$ USD</button>
-        <button type="button" class="curr-btn" id="btnCurrNGN" onclick="setCurrency('NGN')">₦ NGN</button>
+        <button type="button" class="curr-btn active" id="btnCurrUSD" aria-pressed="true" onclick="setCurrency('USD')">$ USD</button>
+        <button type="button" class="curr-btn" id="btnCurrNGN" aria-pressed="false" onclick="setCurrency('NGN')">₦ NGN</button>
       </div>
       <button type="button" class="rate-pill" id="ratePillBtn" onclick="refreshRate()" title="Latest Frankfurter USD → NGN reference rate. Click to refresh." aria-label="Latest Frankfurter USD to NGN reference rate. Click to refresh.">
         <span class="live-dot loading" id="navLiveDot" aria-hidden="true"></span>
@@ -1764,6 +1764,8 @@ function syncCurrencyLabels() {
   const rateRounded = Math.round(state.ngnRate).toLocaleString('en-NG');
   $('btnCurrUSD').classList.toggle('active', !isNgn);
   $('btnCurrNGN').classList.toggle('active', isNgn);
+  $('btnCurrUSD').setAttribute('aria-pressed', String(!isNgn));
+  $('btnCurrNGN').setAttribute('aria-pressed', String(isNgn));
   const hasDatedReference = Boolean(state.rateDate);
   const isUncachedFallback = state.rateStatus === 'offline' && !hasDatedReference;
   $('navRateText').textContent = `$1 ${isUncachedFallback ? '≈' : '='} ₦${rateRounded}`;
