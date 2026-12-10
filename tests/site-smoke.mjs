@@ -99,6 +99,7 @@ async function checkPage(page, label, errors) {
       landingNavLinks: document.querySelectorAll('body.landing-page nav .navlinks a').length,
       nichePrompt: document.querySelector('#categories .orbit-center p')?.textContent?.trim() || '',
       nicheDescriptions: [...document.querySelectorAll('#categories .orbit-item span')].map(el => el.textContent.trim()),
+      marqueeCopy: document.querySelector('.marquee-track')?.textContent?.replace(/\s+/g, ' ').trim() || '',
       heroDemoLabel: document.querySelector('#heroCard .ba-after .ba-tag')?.textContent?.trim() || '',
       sampleProfitLabel: [...document.querySelectorAll('#heroCard svg text')].find(el => el.textContent.trim() === 'SAMPLE PROFIT')?.textContent?.trim() || '',
       landingNavLinksDisplay: (() => {
@@ -285,6 +286,10 @@ async function checkPage(page, label, errors) {
         failures.push(`${label}: niche tags do not consistently label illustrative fee assumptions`);
       }
       if (!layout.heroDemoLabel.includes('Live Demo')) failures.push(`${label}: hero comparison is not identified as demo data`);
+      if (/central bank exchange feed|avg margin/i.test(layout.marqueeCopy) ||
+          !/example fee/i.test(layout.marqueeCopy)) {
+        failures.push(`${label}: marquee contains unsupported live-source or marketplace-margin claims`);
+      }
       if (!layout.sampleProfitLabel) failures.push(`${label}: illustrative profit in the ledger artwork is not labelled as a sample`);
     }
     if (!layout.headingText) failures.push(`${label}: landing hero heading is missing`);
@@ -510,6 +515,27 @@ try {
     }
     if (!(await page.evaluate(() => document.activeElement === document.body))) {
       failures.push(`${viewport.name} workspace: closing the confirmation dialog did not restore prior focus`);
+    }
+    await page.evaluate(() => {
+      document.querySelector('#ratePillBtn')?.focus();
+      openRateModal();
+    });
+    await page.waitForFunction(() => {
+      const modal = document.querySelector('#rateModal');
+      return !!modal?.classList.contains('show') && modal.contains(document.activeElement);
+    }, null, { timeout: 2000 });
+    const rateDisclosure = (await page.locator('#rateModal .modal > p').innerText()).toLowerCase();
+    if (!rateDisclosure.includes('blended reference rate') ||
+        !rateDisclosure.includes('not an official cbn fixing') ||
+        !rateDisclosure.includes('not a guaranteed bank')) {
+      failures.push(`${viewport.name} workspace: exchange-rate disclosure does not distinguish Frankfurter from official or guaranteed rates`);
+    }
+    await page.keyboard.press('Escape');
+    if (await page.locator('#rateModal').evaluate(el => el.classList.contains('show'))) {
+      failures.push(`${viewport.name} workspace: Escape did not close the reference-rate dialog`);
+    }
+    if (!(await page.evaluate(() => document.activeElement?.id === 'ratePillBtn'))) {
+      failures.push(`${viewport.name} workspace: closing the reference-rate dialog did not restore focus`);
     }
     const workspacePreset = await page.evaluate(() => {
       loadOrbitPreset('Rare Game Cosmetic', 'In-Game Items', 35, 60, 10);
