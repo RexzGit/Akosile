@@ -13,16 +13,16 @@
 
 <!-- Meta Title + Description -->
 <title>À𐌊Ọ𐌔Í𐌋Ẹ — Smart Profit, Inventory &amp; Cash Flow Tracker (USD ⇄ NGN)</title>
-<meta name="description" content="Know your real profit before you buy. Switch seamlessly between Naira (₦) and Dollar ($) with the latest available Frankfurter USD/NGN reference rate, compare marketplace fees, track inventory age, and hit your monthly resale goals.">
+<meta name="description" content="Know your real profit before you buy. Switch seamlessly between Naira (₦) and Dollar ($) with the latest available Frankfurter USD/NGN reference rate, compare editable marketplace fee assumptions, track inventory age, and hit your monthly resale goals.">
 
 <!-- Social Preview Image (Open Graph & Twitter Card) -->
 <meta property="og:title" content="À𐌊Ọ𐌔Í𐌋Ẹ — Smart Profit &amp; Inventory Tracker (USD ⇄ NGN)">
-<meta property="og:description" content="Calculate real profit after marketplace fees in Naira or Dollars with the latest available Frankfurter reference rate, track inventory age &amp; sell-through rate, and hit your monthly income goals.">
+<meta property="og:description" content="Calculate real profit after estimated marketplace fees in Naira or Dollars with the latest available Frankfurter reference rate, track inventory age &amp; sell-through rate, and hit your monthly income goals.">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://raw.githubusercontent.com/RexzGit/Akosile/main/screenshot-2026-12-08-024447.png">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="À𐌊Ọ𐌔Í𐌋Ẹ — Smart Profit &amp; Inventory Tracker (USD ⇄ NGN)">
-<meta name="twitter:description" content="Calculate real profit after marketplace fees in Naira or Dollars with the latest available Frankfurter reference rate.">
+<meta name="twitter:description" content="Calculate real profit after estimated marketplace fees in Naira or Dollars with the latest available Frankfurter reference rate.">
 
 <!-- Favicon -->
 <link rel="icon" type="image/png" href="screenshot-2026-12-08-024447.png?v=3">
@@ -1225,7 +1225,7 @@ body .toast{z-index:120}
     <a href="workspace.html">Workspace</a>
   </div>
   <div class="navright">
-    <!-- 3. Mobbin Fintech Dual-Currency Switcher + Live Frankfurter NGN Rate Pill -->
+    <!-- 3. Mobbin Fintech Dual-Currency Switcher + Frankfurter NGN Reference Rate Pill -->
     <div class="curr-control" role="group" aria-label="Currency switcher">
       <div class="curr-seg">
         <button type="button" class="curr-btn active" id="btnCurrUSD" onclick="setCurrency('USD')">$ USD</button>
@@ -1349,7 +1349,7 @@ body .toast{z-index:120}
 </section>
 
 <!-- 5. Magic UI Infinite Marquee Strip -->
-<div class="marquee-shell" aria-label="Marketplace benchmarks">
+<div class="marquee-shell" aria-label="Illustrative marketplace fee examples">
   <div class="marquee-track">
     <div class="mq-item"><span class="mq-pill">Frankfurter API</span> Latest blended USD ⇄ NGN reference rate</div>
     <div class="mq-item"><span class="mq-pill">eBay · 13.25% example fee</span> Illustrative fee input · edit before calculating</div>
@@ -1612,7 +1612,7 @@ function safeJsonParse(raw) {
 
 
 /* ==========================================================================
-   LANDING PAGE STATE — live Frankfurter USD ⇄ NGN engine (no workspace data here)
+   LANDING PAGE STATE — latest Frankfurter USD ⇄ NGN reference rate (no workspace data here)
    ========================================================================== */
 let state = {
   currency: 'USD',
