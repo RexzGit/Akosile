@@ -181,6 +181,7 @@ async function checkPage(page, label, errors) {
       const homeValue = Number(await comparisonSlider.getAttribute('aria-valuenow'));
       await page.keyboard.press('End');
       const endValue = Number(await comparisonSlider.getAttribute('aria-valuenow'));
+      await page.waitForFunction(() => document.querySelector('#baBox')?.style.getPropertyValue('--split') === '94.00%', null, { timeout: 2500 });
       if (rightValue !== 70) failures.push(`${label}: comparison slider ArrowRight did not advance by one step`);
       if (homeValue !== 6 || endValue !== 94) failures.push(`${label}: comparison slider Home/End boundaries are incorrect`);
       if (afterArrowScroll !== beforeArrowScroll) failures.push(`${label}: comparison slider arrow key scrolled the page`);
@@ -312,12 +313,20 @@ try {
   await reduced.waitForTimeout(300);
   const reducedState = await reduced.evaluate(() => {
     const heading = document.querySelector('.hero h1');
+    const slider = document.querySelector('#baBox');
+    slider?.focus();
+    slider?.dispatchEvent(new KeyboardEvent('keydown', { key: 'End', bubbles: true, cancelable: true }));
     return {
       hiddenByReveal: heading ? Number(getComputedStyle(heading).opacity) < 0.99 : true,
-      transitionDuration: heading ? getComputedStyle(heading).transitionDuration : null
+      transitionDuration: heading ? getComputedStyle(heading).transitionDuration : null,
+      sliderValue: slider?.getAttribute('aria-valuenow') ?? null,
+      sliderPosition: slider?.style.getPropertyValue('--split') ?? null
     };
   });
   if (reducedState.hiddenByReveal) failures.push('reduced motion: landing hero remains hidden');
+  if (reducedState.sliderValue !== '94' || reducedState.sliderPosition !== '94.00%') {
+    failures.push('reduced motion: comparison slider did not update instantly without animation');
+  }
   if (reducedErrors.length) failures.push(...reducedErrors.map(message => `reduced-motion landing: uncaught page error: ${message}`));
   results.push({ label: 'reduced-motion landing', ...reducedState, pageErrors: reducedErrors });
   await reduced.screenshot({ path: 'artifacts/reduced-motion-landing.png', fullPage: true });
