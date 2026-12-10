@@ -2231,21 +2231,18 @@ document.querySelectorAll('.modalback').forEach(m => {
 /* CURSOR-FOLLOWING SLIDING PANEL */
 (function initCursorSlidingPanel() {
   const box = $('baBox');
+  if (!box) return;
   let targetSplit = 64;
-  let currentSplit = 64;
+  box.style.setProperty('--split', targetSplit.toFixed(2) + '%');
 
-  const reduceSplitMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
   const setSplit = pct => {
     targetSplit = Math.min(94, Math.max(6, pct));
     const accessibleValue = Math.round(targetSplit);
     box.setAttribute('aria-valuenow', String(accessibleValue));
     box.setAttribute('aria-valuetext', accessibleValue + ' percent comparison position');
-    if (reduceSplitMotion || document.hidden) {
-      currentSplit = targetSplit;
-      box.style.setProperty('--split', currentSplit.toFixed(2) + '%');
-      return;
-    }
-    scheduleSplitFrame();
+    // CSS transitions handle the visual interpolation; the value itself is
+    // always written immediately, which also works in background/reduced-motion tabs.
+    box.style.setProperty('--split', targetSplit.toFixed(2) + '%');
   };
 
   const updateFromClientX = clientX => {
@@ -2275,40 +2272,7 @@ document.querySelectorAll('.modalback').forEach(m => {
       setSplit(94);
     }
   });
-
-  let splitRaf = null;
-  const splitEpsilon = 0.04;
-  box.style.setProperty('--split', currentSplit.toFixed(2) + '%');
-
-  function scheduleSplitFrame() {
-    if (reduceSplitMotion || document.hidden || splitRaf ||
-        Math.abs(targetSplit - currentSplit) < splitEpsilon) return;
-    splitRaf = requestAnimationFrame(smoothLoop);
-  }
-
-  function smoothLoop() {
-    splitRaf = null;
-    if (document.hidden || reduceSplitMotion) return;
-    const difference = targetSplit - currentSplit;
-    if (Math.abs(difference) < splitEpsilon) {
-      currentSplit = targetSplit;
-      box.style.setProperty('--split', currentSplit.toFixed(2) + '%');
-      return;
-    }
-    currentSplit += difference * 0.18;
-    box.style.setProperty('--split', currentSplit.toFixed(2) + '%');
-    scheduleSplitFrame();
-  }
-
-  document.addEventListener('visibilitychange', () => {
-    if (document.hidden && splitRaf) {
-      cancelAnimationFrame(splitRaf);
-      splitRaf = null;
-    } else if (!document.hidden) {
-      scheduleSplitFrame();
-    }
-  });
-})();
+})(););
 
 /* Background: Cursor-Reactive Dithered Particle Matrix & Scroll Streaks */
 (function initDitherBackdrop() {
