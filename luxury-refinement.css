@@ -1707,3 +1707,18 @@ body.landing-page .cookie-banner .btn:not(.primary) {
 body.landing-page .cookie-banner .btn:not(.primary):hover {
   background: rgba(255,255,255,.09) !important;
 }
+
+
+/* Drive the comparison reveal with short transitions, not an always-running JS frame loop. */
+body.landing-page #heroCard .ba-before {
+  transition: clip-path 110ms linear !important;
+}
+body.landing-page #heroCard .ba-divider {
+  transition: left 110ms linear !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  body.landing-page #heroCard .ba-before,
+  body.landing-page #heroCard .ba-divider {
+    transition: none !important;
+  }
+}
