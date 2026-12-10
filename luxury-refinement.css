@@ -1791,3 +1791,34 @@ body.landing-page #heroCard .ba-divider {
     white-space: nowrap !important;
   }
 }
+
+
+/* Restore the existing section links on small landing-page headers without squeezing the top row. */
+@media (max-width: 560px) {
+  body.landing-page nav {
+    display: grid !important;
+    grid-template-columns: minmax(0,1fr) auto !important;
+    grid-template-areas:
+      "brand actions"
+      "links links" !important;
+    align-items: center !important;
+    column-gap: 10px !important;
+    row-gap: 5px !important;
+    padding: 8px 0 9px !important;
+  }
+  body.landing-page nav > .brand { grid-area: brand; min-width: 0; }
+  body.landing-page nav > .navright {
+    grid-area: actions;
+    min-width: 0;
+    flex-wrap: nowrap !important;
+  }
+  body.landing-page nav > .navlinks {
+    grid-area: links;
+    display: flex !important;
+    justify-content: center !important;
+    gap: clamp(22px,7vw,34px) !important;
+    min-height: 17px;
+    font-size: 10px !important;
+    line-height: 1 !important;
+  }
+}
