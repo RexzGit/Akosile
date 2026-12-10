@@ -79,6 +79,15 @@ async function checkPage(page, label, errors) {
     return {
       viewportWidth: window.innerWidth,
       viewportHeight: window.innerHeight,
+      duplicateIds: (() => {
+        const seen = new Set();
+        const duplicates = new Set();
+        document.querySelectorAll('[id]').forEach(element => {
+          if (seen.has(element.id)) duplicates.add(element.id);
+          seen.add(element.id);
+        });
+        return [...duplicates];
+      })(),
       unnamedButtons: [...document.querySelectorAll('button')].filter(button => {
         const text = (button.innerText || button.textContent || '').replace(/\s+/g, ' ').trim();
         return !text && !button.getAttribute('aria-label') && !button.getAttribute('title');
@@ -359,6 +368,9 @@ async function checkPage(page, label, errors) {
     if (layout.workspaceButtonRadius !== '999px') failures.push(`${label}: workspace action buttons are not pill-shaped (${layout.workspaceButtonRadius})`);
     if (layout.workspaceCardRadius !== '13px') failures.push(`${label}: workspace metric cards are not using the refined radius (${layout.workspaceCardRadius})`);
     if (layout.fontOptions < 23) failures.push(`${label}: expected workspace font choices were not found (got ${layout.fontOptions})`);
+  }
+  if (layout.duplicateIds?.length) {
+    failures.push(`${label}: duplicate element IDs found (${layout.duplicateIds.join(', ')})`);
   }
   if (layout.unnamedButtons?.length) {
     failures.push(`${label}: icon-only buttons lack an accessible name: ${layout.unnamedButtons.join(' | ')}`);
