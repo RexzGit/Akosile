@@ -18,7 +18,6 @@ jobs:
     runs-on: ubuntu-latest
     env:
       AKOSILE_LIVE_SITE_URL: https://akosile-seven.vercel.app
-      AKOSILE_PREVIEW_SITE_URL: https://akosile-git-feat-quality-motion-security-2026-12-10-rexz2.vercel.app
     timeout-minutes: 15
     steps:
       - name: Check out repository
