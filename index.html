@@ -9,20 +9,20 @@
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&family=Nunito+Sans:wght@400;500;600;700;800&family=Outfit:wght@400;500;600;700&family=Playfair+Display:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Readex+Pro:wght@300;400;500;600;700&family=Sora:wght@400;500;600;700;800&family=Source+Sans+3:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&family=Urbanist:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link href="https://api.fontshare.com/v2/css?f[]=cabinet-grotesk@400,500,700&f[]=general-sans@400,500,600,700&f[]=satoshi@400,500,600,700&display=swap" rel="stylesheet">
 <meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests">
-<meta name="theme-color" content="#f5f6f8">
+<meta name="theme-color" content="#0a0a0a">
 
 <!-- Meta Title + Description -->
 <title>À𐌊Ọ𐌔Í𐌋Ẹ — Smart Profit, Inventory &amp; Cash Flow Tracker (USD ⇄ NGN)</title>
-<meta name="description" content="Know your real profit before you buy. Switch seamlessly between Naira (₦) and Dollar ($) with live Frankfurter FX rates, compare marketplace fees, track inventory age, and hit your monthly resale goals.">
+<meta name="description" content="Know your real profit before you buy. Switch seamlessly between Naira (₦) and Dollar ($) with the latest available Frankfurter USD/NGN reference rate, compare editable marketplace fee assumptions, track inventory age, and hit your monthly resale goals.">
 
 <!-- Social Preview Image (Open Graph & Twitter Card) -->
 <meta property="og:title" content="À𐌊Ọ𐌔Í𐌋Ẹ — Smart Profit &amp; Inventory Tracker (USD ⇄ NGN)">
-<meta property="og:description" content="Calculate real profit after marketplace fees in Naira or Dollars with live Frankfurter rates, track inventory age &amp; sell-through rate, and hit your monthly income goals.">
+<meta property="og:description" content="Calculate real profit after estimated marketplace fees in Naira or Dollars with the latest available Frankfurter reference rate, track inventory age &amp; sell-through rate, and hit your monthly income goals.">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://raw.githubusercontent.com/RexzGit/Akosile/main/screenshot-2026-12-08-024447.png">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="À𐌊Ọ𐌔Í𐌋Ẹ — Smart Profit &amp; Inventory Tracker (USD ⇄ NGN)">
-<meta name="twitter:description" content="Calculate real profit after marketplace fees in Naira or Dollars with live Frankfurter rates.">
+<meta name="twitter:description" content="Calculate real profit after estimated marketplace fees in Naira or Dollars with the latest available Frankfurter reference rate.">
 
 <!-- Favicon -->
 <link rel="icon" type="image/png" href="screenshot-2026-12-08-024447.png?v=3">
@@ -227,7 +227,7 @@ nav{
 .navlinks a:hover{color:var(--text)}
 .navright{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 
-/* Mobbin Fintech Dual-Currency Pill + Frankfurter Live Status */
+/* Dual-currency pill + Frankfurter reference-rate status */
 .curr-control{
   display:inline-flex;
   align-items:center;
@@ -1192,7 +1192,7 @@ body .toast{z-index:120}
 </style>
 <link rel="stylesheet" href="reference-ui.css?v=20261208-contrast2">
 <link rel="stylesheet" href="akosile-redesign.css?v=20261208-fullpage-slats2">
-<link rel="stylesheet" href="luxury-refinement.css?v=20261210-01">
+<link rel="stylesheet" href="luxury-refinement.css?v=20261210-dark-commerce-09">
 </head>
 <body class="landing-page">
 
@@ -1225,13 +1225,13 @@ body .toast{z-index:120}
     <a href="workspace.html">Workspace</a>
   </div>
   <div class="navright">
-    <!-- 3. Mobbin Fintech Dual-Currency Switcher + Live Frankfurter NGN Rate Pill -->
+    <!-- 3. Mobbin Fintech Dual-Currency Switcher + Frankfurter NGN Reference Rate Pill -->
     <div class="curr-control" role="group" aria-label="Currency switcher">
       <div class="curr-seg">
-        <button type="button" class="curr-btn active" id="btnCurrUSD" onclick="setCurrency('USD')">$ USD</button>
-        <button type="button" class="curr-btn" id="btnCurrNGN" onclick="setCurrency('NGN')">₦ NGN</button>
+        <button type="button" class="curr-btn active" id="btnCurrUSD" aria-pressed="true" onclick="setCurrency('USD')">$ USD</button>
+        <button type="button" class="curr-btn" id="btnCurrNGN" aria-pressed="false" onclick="setCurrency('NGN')">₦ NGN</button>
       </div>
-      <button type="button" class="rate-pill" id="ratePillBtn" onclick="refreshRate()" title="Live USD → NGN rate via Frankfurter API. Click to refresh.">
+      <button type="button" class="rate-pill" id="ratePillBtn" onclick="refreshRate()" title="Latest Frankfurter USD → NGN reference rate. Click to refresh." aria-label="Latest Frankfurter USD to NGN reference rate. Click to refresh.">
         <span class="live-dot loading" id="navLiveDot" aria-hidden="true"></span>
         <span id="navRateText">$1 = ₦1,355</span>
       </button>
@@ -1239,6 +1239,14 @@ body .toast{z-index:120}
     <div class="nav-auth pending" id="navAuthSlot"></div>
   </div>
 </nav>
+
+<div class="cookie-banner" id="cookieBanner" role="region" aria-label="Cookie and storage preferences">
+  <p>Workspace and appearance sync with Firebase. Usage counters stay local; fonts/effects load externally.</p>
+  <div style="display:flex;gap:8px;flex-wrap:wrap">
+    <button class="btn small" type="button" onclick="saveCookieChoice('essential')">Essential only</button>
+    <button class="btn primary small" type="button" onclick="saveCookieChoice('all')">Accept all</button>
+  </div>
+</div>
 
 <!-- Custom 404 Page -->
 <section class="notfound-card" id="notFoundView" aria-live="polite">
@@ -1253,21 +1261,21 @@ body .toast{z-index:120}
 <section class="hero" id="top">
   <div class="hero-slats" id="heroSlats" aria-hidden="true"></div>
   <div>
-    <div class="badge-pill"><span class="badge-dot"></span> Live Frankfurter FX · USD ⇄ NGN</div>
+    <div class="badge-pill"><span class="badge-dot"></span> Frankfurter reference rate · USD ⇄ NGN</div>
     <h1>Stop guessing.<br><span class="animated-gradient-text">Start knowing your profit.</span></h1>
-    <p>Switch seamlessly between Naira (₦) and Dollar ($) powered by live Frankfurter exchange rates, compare marketplace fees in one click, spot slow-moving stock early, and hit your monthly resale target.</p>
+    <p>Switch seamlessly between Naira (₦) and Dollar ($) using the latest available Frankfurter reference rate, compare editable marketplace fee assumptions, spot slow-moving stock early, and hit your monthly resale target.</p>
     <div class="hero-user" id="heroUser" hidden>
       <span id="heroAvatarSlot"></span>
       <span>Welcome back, <b id="heroUserName"></b> · <button type="button" class="linkbtn" onclick="signOutLanding()">Not you? Sign out</button></span>
     </div>
     <div class="heroactions">
       <button class="btn primary shimmer-cta" id="heroCtaBtn" type="button" onclick="FL_start()">Start tracking free ↗</button>
-      <button class="btn" type="button" onclick="refreshRate()" id="heroFxBtn">Live NGN Rate: ₦1,355.14</button>
+      <button class="btn" type="button" onclick="refreshRate()" id="heroFxBtn">Refresh reference rate · ₦1,355.14</button>
     </div>
     <div class="micro">
-      <span>Live Frankfurter API Naira sync</span>
-      <span>Works offline in your browser</span>
-      <span>No sign-up required</span>
+      <span>Latest Frankfurter reference rate</span>
+      <span>Offline edits sync when you reconnect</span>
+      <span>Private Google sign-in</span>
     </div>
   </div>
 
@@ -1300,10 +1308,10 @@ body .toast{z-index:120}
               <path d="M336 190H524M338 186 374 165 397 170 426 133 451 139 489 106 526 96" fill="none" stroke="#777872" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
               <circle cx="526" cy="96" r="4" fill="#111"/>
               <g fill="#858680" font-family="Arial,sans-serif" font-size="8" letter-spacing="1.4"><text x="103" y="79">INVENTORY REGISTER</text><text x="338" y="91">WEEKLY PERFORMANCE</text><text x="339" y="204">01</text><text x="401" y="204">02</text><text x="463" y="204">03</text><text x="520" y="204">04</text></g>
-              <g transform="translate(462 31) rotate(7)"><rect width="94" height="61" rx="5" fill="#111"/><text x="11" y="17" fill="#aaa" font-family="Arial,sans-serif" font-size="7" letter-spacing="1.3">NET PROFIT</text><text x="11" y="41" fill="#fff" font-family="Arial,sans-serif" font-size="17" font-weight="700">+$840</text><path d="M66 44 74 36 82 39 88 27" fill="none" stroke="#aaa" stroke-width="1.5"/></g>
+              <g transform="translate(462 31) rotate(7)"><rect width="94" height="61" rx="5" fill="#111"/><text x="11" y="17" fill="#aaa" font-family="Arial,sans-serif" font-size="7" letter-spacing="1.3">SAMPLE PROFIT</text><text x="11" y="41" fill="#fff" font-family="Arial,sans-serif" font-size="17" font-weight="700">+$840</text><path d="M66 44 74 36 82 39 88 27" fill="none" stroke="#aaa" stroke-width="1.5"/></g>
             </g>
             <g data-depth="1.8" transform="translate(51 22)"><rect width="118" height="37" rx="5" fill="#fff"/><circle cx="17" cy="18" r="4" fill="#171717"/><text x="30" y="16" fill="#191919" font-family="Arial,sans-serif" font-size="8" font-weight="700" letter-spacing="1">COST LOG</text><text x="30" y="27" fill="#777" font-family="Arial,sans-serif" font-size="7">Every entry accounted for</text></g>
-            <g data-depth="2.1" transform="translate(500 224)"><rect width="91" height="34" rx="5" fill="#111"/><text x="11" y="14" fill="#aaa" font-family="Arial,sans-serif" font-size="7" letter-spacing="1">USD / NGN</text><text x="11" y="26" fill="#fff" font-family="Arial,sans-serif" font-size="8" font-weight="700">LIVE RATE</text></g>
+            <g data-depth="2.1" transform="translate(500 224)"><rect width="91" height="34" rx="5" fill="#111"/><text x="11" y="14" fill="#aaa" font-family="Arial,sans-serif" font-size="7" letter-spacing="1">USD / NGN</text><text x="11" y="26" fill="#fff" font-family="Arial,sans-serif" font-size="8" font-weight="700">REFERENCE RATE</text></g>
           </svg>
           <div class="ledger-picture__callout ledger-picture__callout--left" data-depth="2.5"><span>01 / RECORD</span><strong>Every item.<br>One clear ledger.</strong></div>
           <div class="ledger-picture__callout ledger-picture__callout--right" data-depth="2.9"><span>02 / REVIEW</span><strong>Know the<br>real number.</strong></div>
@@ -1315,9 +1323,9 @@ body .toast{z-index:120}
       </div>
 
       <!-- Sliding Panel: Automatically moves smoothly with cursor -->
-      <div class="ba-container layer-z2" id="baBox" role="slider" tabindex="0" aria-label="Before and after À𐌊Ọ𐌔Í𐌋Ẹ comparison slider. Move cursor or use left and right arrow keys." aria-valuemin="5" aria-valuemax="95" aria-valuenow="64">
+      <div class="ba-container layer-z2" id="baBox" role="slider" tabindex="0" aria-orientation="horizontal" aria-label="Before and after À𐌊Ọ𐌔Í𐌋Ẹ comparison. Move the pointer or touch to compare; use arrow keys or Home and End when focused." aria-valuemin="6" aria-valuemax="94" aria-valuenow="64" aria-valuetext="64 percent comparison position">
         <div class="ba-after">
-          <span class="ba-tag">With À𐌊Ọ𐌔Í𐌋Ẹ · Live Numbers</span>
+          <span class="ba-tag">With À𐌊Ọ𐌔Í𐌋Ẹ · Live Demo</span>
           <div class="previewgrid">
             <div class="metric"><span>True Net Profit</span><strong class="num" style="color:var(--emerald)" id="heroProfit">$110.00</strong></div>
             <div class="metric"><span>Cash Tied in Stock</span><strong class="num" id="heroStock">$225.00</strong></div>
@@ -1349,21 +1357,21 @@ body .toast{z-index:120}
 </section>
 
 <!-- 5. Magic UI Infinite Marquee Strip -->
-<div class="marquee-shell" aria-label="Marketplace benchmarks">
+<div class="marquee-shell" aria-label="Illustrative marketplace fee examples">
   <div class="marquee-track">
-    <div class="mq-item"><span class="mq-pill">Frankfurter API</span> Live USD ⇄ NGN central bank exchange feed</div>
-    <div class="mq-item"><span class="mq-pill">eBay 13.25%</span> Instant fee deduction</div>
-    <div class="mq-item"><span class="mq-pill">Local / Jiji 0%</span> Direct Naira cash &amp; transfer margin</div>
-    <div class="mq-item"><span class="mq-pill">StockX 10%</span> Sneaker &amp; streetwear payout</div>
-    <div class="mq-item"><span class="mq-pill">Poshmark 20%</span> Fashion resale net calculator</div>
+    <div class="mq-item"><span class="mq-pill">Frankfurter API</span> Latest blended USD ⇄ NGN reference rate</div>
+    <div class="mq-item"><span class="mq-pill">eBay · 13.25% example fee</span> Illustrative fee input · edit before calculating</div>
+    <div class="mq-item"><span class="mq-pill">Local / Jiji · 0% example fee</span> Illustrative direct-sale fee input · edit as needed</div>
+    <div class="mq-item"><span class="mq-pill">StockX · 10% example fee</span> Illustrative resale fee input · edit before calculating</div>
+    <div class="mq-item"><span class="mq-pill">Poshmark · 20% example fee</span> Illustrative fashion fee input · edit before calculating</div>
     <div class="mq-item"><span class="mq-pill">30d+ Alert</span> Slow-moving inventory radar</div>
     <div class="mq-item"><span class="mq-pill">Bundle Split</span> Instant multi-item lot costing</div>
     <!-- Duplicate set for seamless infinite loop -->
-    <div class="mq-item"><span class="mq-pill">Frankfurter API</span> Live USD ⇄ NGN central bank exchange feed</div>
-    <div class="mq-item"><span class="mq-pill">eBay 13.25%</span> Instant fee deduction</div>
-    <div class="mq-item"><span class="mq-pill">Local / Jiji 0%</span> Direct Naira cash &amp; transfer margin</div>
-    <div class="mq-item"><span class="mq-pill">StockX 10%</span> Sneaker &amp; streetwear payout</div>
-    <div class="mq-item"><span class="mq-pill">Poshmark 20%</span> Fashion resale net calculator</div>
+    <div class="mq-item"><span class="mq-pill">Frankfurter API</span> Latest blended USD ⇄ NGN reference rate</div>
+    <div class="mq-item"><span class="mq-pill">eBay · 13.25% example fee</span> Illustrative fee input · edit before calculating</div>
+    <div class="mq-item"><span class="mq-pill">Local / Jiji · 0% example fee</span> Illustrative direct-sale fee input · edit as needed</div>
+    <div class="mq-item"><span class="mq-pill">StockX · 10% example fee</span> Illustrative resale fee input · edit before calculating</div>
+    <div class="mq-item"><span class="mq-pill">Poshmark · 20% example fee</span> Illustrative fashion fee input · edit before calculating</div>
     <div class="mq-item"><span class="mq-pill">30d+ Alert</span> Slow-moving inventory radar</div>
     <div class="mq-item"><span class="mq-pill">Bundle Split</span> Instant multi-item lot costing</div>
   </div>
@@ -1375,27 +1383,27 @@ body .toast{z-index:120}
   <div class="orbit-center">
     <div class="badge-pill" style="margin-bottom:6px">Interactive Presets</div>
     <h3>Popular Resale Niches</h3>
-    <p>Click any orbiting niche to load realistic deal numbers in your active currency.</p>
+    <p>Load an illustrative deal preset. Prices and fees are editable assumptions.</p>
   </div>
-  <button class="orbit-item" type="button" onclick="loadOrbitPreset('Limited Collectible', 'Collectibles', 180, 265, 13.25)"><b>Collectibles</b><span>~32% avg margin</span></button>
-  <button class="orbit-item" type="button" onclick="loadOrbitPreset('Retro Chronograph', 'Watches', 240, 350, 10)"><b>Watches</b><span>~27% avg margin</span></button>
-  <button class="orbit-item" type="button" onclick="loadOrbitPreset('Mechanical Keyboard Kit', 'Tech', 95, 148, 13.25)"><b>Tech &amp; Gear</b><span>~31% avg margin</span></button>
-  <button class="orbit-item" type="button" onclick="loadOrbitPreset('Deadstock Sneakers', 'Sneakers', 130, 195, 10)"><b>Sneakers</b><span>~28% avg margin</span></button>
-  <button class="orbit-item" type="button" onclick="loadOrbitPreset('Vintage Audio Unit', 'Audio', 160, 240, 13.25)"><b>Audio</b><span>~29% avg margin</span></button>
-  <button class="orbit-item" type="button" onclick="loadOrbitPreset('Rare Game Cosmetic', 'In-Game Items', 35, 60, 10)"><b>In-Game Items</b><span>Sample item · 10% fee</span></button>
+  <button class="orbit-item" type="button" onclick="loadOrbitPreset('Limited Collectible', 'Collectibles', 180, 265, 13.25)"><b>Collectibles</b><span>Example · 13.25% assumed fee</span></button>
+  <button class="orbit-item" type="button" onclick="loadOrbitPreset('Retro Chronograph', 'Watches', 240, 350, 10)"><b>Watches</b><span>Example · 10% assumed fee</span></button>
+  <button class="orbit-item" type="button" onclick="loadOrbitPreset('Mechanical Keyboard Kit', 'Tech', 95, 148, 13.25)"><b>Tech &amp; Gear</b><span>Example · 13.25% assumed fee</span></button>
+  <button class="orbit-item" type="button" onclick="loadOrbitPreset('Deadstock Sneakers', 'Sneakers', 130, 195, 10)"><b>Sneakers</b><span>Example · 10% assumed fee</span></button>
+  <button class="orbit-item" type="button" onclick="loadOrbitPreset('Vintage Audio Unit', 'Audio', 160, 240, 13.25)"><b>Audio</b><span>Example · 13.25% assumed fee</span></button>
+  <button class="orbit-item" type="button" onclick="loadOrbitPreset('Rare Game Cosmetic', 'In-Game Items', 35, 60, 10)"><b>In-Game Items</b><span>Example · 10% assumed fee</span></button>
 </section>
 
 <!-- 2. 21st.dev + 6. ReactBits Spotlight Bento Grid -->
 <div class="sectionhead" id="how-it-works">
-  <div><h2>How À𐌊Ọ𐌔Í𐌋Ẹ works</h2><p>Engineered with live FX conversion and modern financial interface patterns.</p></div>
+  <div><h2>How À𐌊Ọ𐌔Í𐌋Ẹ works</h2><p>Built around the latest available FX reference rate and editable marketplace fee assumptions.</p></div>
 </div>
 <section class="bento-grid">
   <article class="spotlight-card">
     <div class="bento-visual" aria-hidden="true">
       <svg width="100%" height="36" viewBox="0 0 220 36"><rect x="4" y="10" width="58" height="16" rx="5" fill="rgba(244,63,94,0.48)"/><rect x="66" y="10" width="26" height="16" rx="5" fill="rgba(245,158,11,0.58)"/><rect x="96" y="10" width="120" height="16" rx="5" fill="rgba(147,51,234,0.78)"/></svg>
     </div>
-    <div class="bento-step"><span class="bento-num">1</span>Live Frankfurter NGN &amp; fee check</div>
-    <p class="bento-desc">Convert between Naira and USD using real-time Frankfurter rates and test marketplace fees before buying.</p>
+    <div class="bento-step"><span class="bento-num">1</span>Frankfurter reference rate &amp; fee check</div>
+    <p class="bento-desc">Convert between Naira and USD using the latest available Frankfurter reference rate and test marketplace fees before buying.</p>
   </article>
 
   <article class="spotlight-card">
@@ -1426,7 +1434,7 @@ body .toast{z-index:120}
 
 <!-- Footer -->
 <footer>
-  <div>© 2026 À𐌊Ọ𐌔Í𐌋Ẹ · Smart Profit &amp; Inventory Tracking · Live NGN via Frankfurter API</div>
+  <div>© 2026 À𐌊Ọ𐌔Í𐌋Ẹ · Smart Profit &amp; Inventory Tracking · USD/NGN reference rate via Frankfurter API</div>
   <div class="footer-links">
     <button type="button" onclick="openLegalModal('privacy')">Privacy Policy</button>
     <button type="button" onclick="openLegalModal('terms')">Terms &amp; Conditions</button>
@@ -1438,13 +1446,7 @@ body .toast{z-index:120}
 </div>
 
 <!-- Cookie & Local Storage Consent Banner -->
-<div class="cookie-banner" id="cookieBanner" role="region" aria-label="Cookie and storage preferences">
-  <p>Your workspace syncs through Firebase. This device stores small preferences and optional usage counters locally; those counters are not sent to a server. Fonts and interface effects may load from Google Fonts, Fontshare and jsDelivr.</p>
-  <div style="display:flex;gap:8px;flex-wrap:wrap">
-    <button class="btn small" type="button" onclick="saveCookieChoice('essential')">Essential only</button>
-    <button class="btn primary small" type="button" onclick="saveCookieChoice('all')">Accept all</button>
-  </div>
-</div>
+
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -1612,7 +1614,7 @@ function safeJsonParse(raw) {
 
 
 /* ==========================================================================
-   LANDING PAGE STATE — live Frankfurter USD ⇄ NGN engine (no workspace data here)
+   LANDING PAGE STATE — latest Frankfurter USD ⇄ NGN reference rate (no workspace data here)
    ========================================================================== */
 let state = {
   currency: 'USD',
@@ -1663,13 +1665,18 @@ async function fetchLiveNgnRate({ silent = true } = {}) {
     state.liveFrankfurterRate = rate;
     state.ngnRate = rate;
     state.rateStatus = 'live';
-    state.rateDate = dateStr || new Date().toISOString().slice(0, 10);
+    state.rateDate = dateStr || '';
     renderLanding();
-    if (!silent) toast(`Synced Frankfurter live rate: $1 = ₦${rate.toLocaleString('en-NG', { maximumFractionDigits: 2 })}`);
+    if (!silent) toast(`Fetched latest Frankfurter reference rate: $1 = ₦${rate.toLocaleString('en-NG', { maximumFractionDigits: 2 })}`);
   } catch {
     state.rateStatus = 'offline';
     renderLanding();
-    if (!silent) toast('Offline — using the last known NGN rate. Check your connection to sync.');
+    if (!silent) {
+      const source = state.rateDate
+        ? `the last fetched Frankfurter reference rate (${state.rateDate})`
+        : 'the built-in fallback estimate';
+      toast(`Offline — using ${source}. Refresh when connected.`);
+    }
   }
 }
 
@@ -1759,8 +1766,26 @@ function syncCurrencyLabels() {
   const rateRounded = Math.round(state.ngnRate).toLocaleString('en-NG');
   $('btnCurrUSD').classList.toggle('active', !isNgn);
   $('btnCurrNGN').classList.toggle('active', isNgn);
-  $('navRateText').textContent = `$1 = ₦${rateRounded}`;
-  $('heroFxBtn').textContent = `Live NGN Rate: ₦${rateStr}`;
+  $('btnCurrUSD').setAttribute('aria-pressed', String(!isNgn));
+  $('btnCurrNGN').setAttribute('aria-pressed', String(isNgn));
+  const hasDatedReference = Boolean(state.rateDate);
+  const isUncachedFallback = state.rateStatus === 'offline' && !hasDatedReference;
+  $('navRateText').textContent = `$1 ${isUncachedFallback ? '≈' : '='} ₦${rateRounded}`;
+  const ratePill = $('ratePillBtn');
+  const rateDescription = state.rateStatus === 'live'
+    ? `Latest Frankfurter blended reference rate${hasDatedReference ? ' · observation date ' + state.rateDate : ''}`
+    : state.rateStatus === 'offline'
+      ? hasDatedReference
+        ? `Saved Frankfurter reference rate · last observation ${state.rateDate} · offline`
+        : 'Built-in fallback estimate · no dated Frankfurter reference rate is available offline'
+      : 'Loading the latest Frankfurter reference rate';
+  ratePill.title = rateDescription + '. Click to refresh.';
+  ratePill.setAttribute('aria-label', rateDescription + `. One US dollar ${isUncachedFallback ? 'is approximately' : 'equals'} ${rateStr} Nigerian naira. Click to refresh.`);
+  $('heroFxBtn').textContent = isUncachedFallback
+    ? `Fallback estimate: ₦${rateStr}`
+    : state.rateStatus === 'offline'
+      ? `Cached reference: ₦${rateStr}`
+      : `Reference rate: ₦${rateStr}`;
   $('navLiveDot').className = state.rateStatus === 'live' ? 'live-dot' : (state.rateStatus === 'offline' ? 'live-dot offline' : 'live-dot loading');
 
   // Hero exploded deal breakdown
@@ -2201,10 +2226,63 @@ function toast(msg) {
   window._toastTimer = setTimeout(() => t.classList.remove('show'), 2600);
 }
 
-function openModal(id) { $(id).classList.add('show'); }
-function closeModal(id) { $(id).classList.remove('show'); }
-document.querySelectorAll('.modalback').forEach(m => {
-  m.addEventListener('click', e => { if (e.target === m) m.classList.remove('show'); });
+const modalFocusReturn = new WeakMap();
+
+function getModalFocusables(modal) {
+  return [...modal.querySelectorAll(
+    'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+  )].filter(el => {
+    const style = getComputedStyle(el);
+    return el.getClientRects().length > 0 && style.visibility !== 'hidden' && !el.closest('[hidden]');
+  });
+}
+
+function openModal(id) {
+  const modal = $(id);
+  if (!modal) return;
+  if (!modal.classList.contains('show')) modalFocusReturn.set(modal, document.activeElement);
+  modal.classList.add('show');
+  requestAnimationFrame(() => {
+    if (!modal.classList.contains('show')) return;
+    const focusables = getModalFocusables(modal);
+    const target = focusables[0] || modal;
+    if (target === modal && !modal.hasAttribute('tabindex')) modal.setAttribute('tabindex', '-1');
+    target.focus({ preventScroll: true });
+  });
+}
+
+function closeModal(id) {
+  const modal = $(id);
+  if (!modal) return;
+  modal.classList.remove('show');
+  const previous = modalFocusReturn.get(modal);
+  modalFocusReturn.delete(modal);
+  if (previous?.isConnected && typeof previous.focus === 'function') {
+    previous.focus({ preventScroll: true });
+  }
+}
+
+document.querySelectorAll('.modalback').forEach(modal => {
+  modal.addEventListener('click', event => {
+    if (event.target === modal) closeModal(modal.id);
+  });
+  modal.addEventListener('keydown', event => {
+    if (event.key !== 'Tab') return;
+    const focusables = getModalFocusables(modal);
+    if (!focusables.length) {
+      event.preventDefault();
+      return;
+    }
+    const first = focusables[0];
+    const last = focusables[focusables.length - 1];
+    if (event.shiftKey && (document.activeElement === first || !modal.contains(document.activeElement))) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && (document.activeElement === last || !modal.contains(document.activeElement))) {
+      event.preventDefault();
+      first.focus();
+    }
+  });
 });
 
 function clearFieldError(fieldId) {
@@ -2212,31 +2290,22 @@ function clearFieldError(fieldId) {
   const err = $(fieldId + 'Err');
   if (err) err.classList.remove('show');
 }
-
-function closeModal(id) { $(id).classList.remove('show'); }
-document.querySelectorAll('.modalback').forEach(m => {
-  m.addEventListener('click', e => { if (e.target === m) m.classList.remove('show'); });
-});
-
-function clearFieldError(fieldId) {
-  $(fieldId).classList.remove('invalid');
-  const err = $(fieldId + 'Err');
-  if (err) err.classList.remove('show');
-}
-
-document.querySelectorAll('.modalback').forEach(m => {
-  m.addEventListener('click', e => { if (e.target === m) m.classList.remove('show'); });
-});
 
 /* CURSOR-FOLLOWING SLIDING PANEL */
 (function initCursorSlidingPanel() {
   const box = $('baBox');
+  if (!box) return;
   let targetSplit = 64;
-  let currentSplit = 64;
+  box.style.setProperty('--split', targetSplit.toFixed(2) + '%');
 
   const setSplit = pct => {
     targetSplit = Math.min(94, Math.max(6, pct));
-    box.setAttribute('aria-valuenow', String(Math.round(targetSplit)));
+    const accessibleValue = Math.round(targetSplit);
+    box.setAttribute('aria-valuenow', String(accessibleValue));
+    box.setAttribute('aria-valuetext', accessibleValue + ' percent comparison position');
+    // CSS transitions handle the visual interpolation; the value itself is
+    // always written immediately, which also works in background/reduced-motion tabs.
+    box.style.setProperty('--split', targetSplit.toFixed(2) + '%');
   };
 
   const updateFromClientX = clientX => {
@@ -2249,26 +2318,27 @@ document.querySelectorAll('.modalback').forEach(m => {
   box.addEventListener('touchmove', e => {
     if (e.touches && e.touches[0]) updateFromClientX(e.touches[0].clientX);
   }, { passive: true });
-  box.addEventListener('mouseleave', () => setSplit(64));
+  // Keep keyboard adjustments stable when the pointer leaves the slider.
+  // Pointer-only exploration still eases back to the neutral comparison.
+  box.addEventListener('mouseleave', () => {
+    if (document.activeElement !== box) setSplit(64);
+  });
 
   box.addEventListener('keydown', e => {
-    if (e.key === 'ArrowLeft') setSplit(targetSplit - 6);
-    if (e.key === 'ArrowRight') setSplit(targetSplit + 6);
+    if (e.key === 'ArrowLeft') {
+      e.preventDefault();
+      setSplit(targetSplit - 6);
+    } else if (e.key === 'ArrowRight') {
+      e.preventDefault();
+      setSplit(targetSplit + 6);
+    } else if (e.key === 'Home') {
+      e.preventDefault();
+      setSplit(6);
+    } else if (e.key === 'End') {
+      e.preventDefault();
+      setSplit(94);
+    }
   });
-
-  let splitRaf = null;
-  function smoothLoop() {
-    splitRaf = null;
-    if (document.hidden) return;
-    currentSplit += (targetSplit - currentSplit) * 0.18;
-    box.style.setProperty('--split', currentSplit.toFixed(2) + '%');
-    splitRaf = requestAnimationFrame(smoothLoop);
-  }
-  document.addEventListener('visibilitychange', () => {
-    if (document.hidden && splitRaf) { cancelAnimationFrame(splitRaf); splitRaf = null; }
-    else if (!splitRaf && !document.hidden) { splitRaf = requestAnimationFrame(smoothLoop); }
-  });
-  splitRaf = requestAnimationFrame(smoothLoop);
 })();
 
 /* Background: Cursor-Reactive Dithered Particle Matrix & Scroll Streaks */
@@ -2393,7 +2463,12 @@ document.addEventListener('mousemove', e => {
 /* 6. ReactBits Category Orbit */
 (function initOrbit() {
   const stage = $('categories');
+  if (!stage) return;
   const items = stage.querySelectorAll('.orbit-item');
+  if (items.length < 2) return;
+  // The current responsive presentation is a static category grid; don't run
+  // an invisible animation loop while CSS intentionally lays items in flow.
+  if (getComputedStyle(items[0]).position !== 'absolute') return;
   const rmQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
   let angle = 0;
   let paused = false;
@@ -2593,7 +2668,7 @@ setTimeout(() => { if (!AUTH.ready) renderAuthUi(); }, 4000);
 /* Keyboard Shortcuts (landing: Esc closes dialogs, C switches currency) */
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape') {
-    document.querySelectorAll('.modalback.show').forEach(m => m.classList.remove('show'));
+    document.querySelectorAll('.modalback.show').forEach(m => closeModal(m.id));
     return;
   }
   const tag = (e.target && e.target.tagName) || '';

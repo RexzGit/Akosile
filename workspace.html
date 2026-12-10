@@ -5,7 +5,7 @@
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests">
-<meta name="theme-color" content="#f5f6f8">
+<meta name="theme-color" content="#0a0a0a">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&family=Nunito+Sans:wght@400;500;600;700;800&family=Outfit:wght@400;500;600;700&family=Playfair+Display:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Readex+Pro:wght@300;400;500;600;700&family=Sora:wght@400;500;600;700;800&family=Source+Sans+3:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&family=Urbanist:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -72,16 +72,16 @@
 
 <!-- Meta Title + Description -->
 <title>À𐌊Ọ𐌔Í𐌋Ẹ Workspace — Profit, Inventory &amp; Cash Flow (USD ⇄ NGN)</title>
-<meta name="description" content="Know your real profit before you buy. Switch seamlessly between Naira (₦) and Dollar ($) with live Frankfurter FX rates, compare marketplace fees, track inventory age, and hit your monthly resale goals.">
+<meta name="description" content="Know your real profit before you buy. Switch seamlessly between Naira (₦) and Dollar ($) with the latest available Frankfurter USD/NGN reference rate, compare editable marketplace fee assumptions, track inventory age, and hit your monthly resale goals.">
 
 <!-- Social Preview Image (Open Graph & Twitter Card) -->
 <meta property="og:title" content="À𐌊Ọ𐌔Í𐌋Ẹ — Smart Profit &amp; Inventory Tracker (USD ⇄ NGN)">
-<meta property="og:description" content="Calculate real profit after marketplace fees in Naira or Dollars with live Frankfurter rates, track inventory age &amp; sell-through rate, and hit your monthly income goals.">
+<meta property="og:description" content="Calculate real profit after estimated marketplace fees in Naira or Dollars with the latest available Frankfurter reference rate, track inventory age &amp; sell-through rate, and hit your monthly income goals.">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://raw.githubusercontent.com/RexzGit/Akosile/main/screenshot-2026-12-08-024447.png">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="À𐌊Ọ𐌔Í𐌋Ẹ — Smart Profit &amp; Inventory Tracker (USD ⇄ NGN)">
-<meta name="twitter:description" content="Calculate real profit after marketplace fees in Naira or Dollars with live Frankfurter rates.">
+<meta name="twitter:description" content="Calculate real profit after estimated marketplace fees in Naira or Dollars with the latest available Frankfurter reference rate.">
 
 <!-- Favicon -->
 <link rel="icon" type="image/png" href="screenshot-2026-12-08-024447.png?v=3">
@@ -1404,7 +1404,7 @@ body:not([data-auth="in"]) .floating-dock{display:none !important}
   <link rel="stylesheet" href="akosile-redesign.css?v=20261208-contrast2">
   <link rel="stylesheet" href="tech-text.css?v=20261208-techtext3">
   <link rel="stylesheet" href="fold-text.css?v=20261208-techtext3">
-<link rel="stylesheet" href="luxury-refinement.css?v=20261210-01">
+<link rel="stylesheet" href="luxury-refinement.css?v=20261210-dark-commerce-09">
 </head>
 <body class="workspace-page">
 
@@ -1472,13 +1472,13 @@ body:not([data-auth="in"]) .floating-dock{display:none !important}
     <a href="#app">Workspace</a>
   </div>
   <div class="navright">
-    <!-- 3. Mobbin Fintech Dual-Currency Switcher + Live Frankfurter NGN Rate Pill -->
+    <!-- 3. Mobbin Fintech Dual-Currency Switcher + Frankfurter NGN Reference Rate Pill -->
     <div class="curr-control" role="group" aria-label="Currency switcher">
       <div class="curr-seg">
-        <button type="button" class="curr-btn active" id="btnCurrUSD" onclick="setCurrency('USD')">$ USD</button>
-        <button type="button" class="curr-btn" id="btnCurrNGN" onclick="setCurrency('NGN')">₦ NGN</button>
+        <button type="button" class="curr-btn active" id="btnCurrUSD" aria-pressed="true" onclick="setCurrency('USD')">$ USD</button>
+        <button type="button" class="curr-btn" id="btnCurrNGN" aria-pressed="false" onclick="setCurrency('NGN')">₦ NGN</button>
       </div>
-      <button type="button" class="rate-pill" id="ratePillBtn" onclick="openRateModal()" title="Live USD → NGN rate via Frankfurter API. Click to refresh or customize.">
+      <button type="button" class="rate-pill" id="ratePillBtn" onclick="openRateModal()" title="Latest USD → NGN reference rate via Frankfurter. Click to refresh or customize.">
         <span class="live-dot loading" id="navLiveDot" aria-hidden="true"></span>
         <span id="navRateText">$1 = ₦1,355</span>
       </button>
@@ -1488,6 +1488,14 @@ body:not([data-auth="in"]) .floating-dock{display:none !important}
     <button class="btn small" type="button" onclick="signOutNow()">Sign out</button>
   </div>
 </nav>
+
+<div class="cookie-banner" id="cookieBanner" role="region" aria-label="Cookie and storage preferences">
+  <p>Workspace and appearance sync with Firebase. Usage counters stay local; fonts/effects load externally.</p>
+  <div style="display:flex;gap:8px;flex-wrap:wrap">
+    <button class="btn small" type="button" onclick="saveCookieChoice('essential')">Essential only</button>
+    <button class="btn primary small" type="button" onclick="saveCookieChoice('all')">Accept all</button>
+  </div>
+</div>
 
 <div id="wsRoot">
 <!-- 7. UNTITLED UI MAIN WORKSPACE -->
@@ -1527,7 +1535,7 @@ body:not([data-auth="in"]) .floating-dock{display:none !important}
       <!-- 8. Refero.design Progressive Onboarding Checklist Rail -->
       <div class="refero-rail" id="referoRail">
         <div class="refero-steps">
-          <span class="ref-step done" id="refStepFx"><span class="ref-check">✓</span> <span id="refFxLabel">Frankfurter FX synced</span></span>
+          <span class="ref-step done" id="refStepFx"><span class="ref-check">✓</span> <span id="refFxLabel">Frankfurter reference rate ready</span></span>
           <span class="ref-step" id="refStepStock"><span class="ref-check">2</span> Add your own item</span>
           <span class="ref-step" id="refStepSale"><span class="ref-check">3</span> Record a sale</span>
         </div>
@@ -1543,7 +1551,7 @@ body:not([data-auth="in"]) .floating-dock{display:none !important}
       </form>
 
       <div class="demo-banner" id="demoBanner" style="display:none">
-        <span>You’re viewing sample items &amp; supplies so you can test live USD ⇄ NGN conversion right away.</span>
+        <span>You’re viewing sample items &amp; supplies so you can test USD ⇄ NGN reference-rate conversion.</span>
         <button class="btn small" type="button" onclick="confirmAction('Clear sample data?','Remove the sample items and expenses so you can start your own list?',clearAllData)">Clear sample data</button>
       </div>
 
@@ -1582,7 +1590,7 @@ body:not([data-auth="in"]) .floating-dock{display:none !important}
             <svg width="54" height="20" viewBox="0 0 54 20" aria-hidden="true"><path d="M2 13 L16 13 L30 7 L44 8 L52 4" fill="none" stroke="var(--fuchsia)" stroke-width="2" stroke-linecap="round"/></svg>
           </div>
           <strong class="num" id="statMargin">0.0%</strong>
-          <div class="stat-sub-alt">Net after marketplace fees</div>
+          <div class="stat-sub-alt">Net after estimated marketplace fees</div>
           <span class="change">On completed sales</span>
         </div>
         </div>
@@ -1925,7 +1933,7 @@ body:not([data-auth="in"]) .floating-dock{display:none !important}
 
 <!-- Footer -->
 <footer>
-  <div>© 2026 À𐌊Ọ𐌔Í𐌋Ẹ · Smart Profit &amp; Inventory Tracking · Live NGN via Frankfurter API</div>
+  <div>© 2026 À𐌊Ọ𐌔Í𐌋Ẹ · Smart Profit &amp; Inventory Tracking · USD/NGN reference rate via Frankfurter</div>
   <div class="footer-links">
     <button type="button" onclick="openLegalModal('privacy')">Privacy Policy</button>
     <button type="button" onclick="openLegalModal('terms')">Terms &amp; Conditions</button>
@@ -1948,28 +1956,22 @@ body:not([data-auth="in"]) .floating-dock{display:none !important}
 </div>
 
 <!-- Cookie & Local Storage Consent Banner -->
-<div class="cookie-banner" id="cookieBanner" role="region" aria-label="Cookie and storage preferences">
-  <p>Your workspace syncs through Firebase. This device stores small preferences and optional usage counters locally; those counters are not sent to a server. Fonts and interface effects may load from Google Fonts, Fontshare and jsDelivr.</p>
-  <div style="display:flex;gap:8px;flex-wrap:wrap">
-    <button class="btn small" type="button" onclick="saveCookieChoice('essential')">Essential only</button>
-    <button class="btn primary small" type="button" onclick="saveCookieChoice('all')">Accept all</button>
-  </div>
-</div>
+
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<!-- Live Frankfurter Exchange Rate Modal -->
+<!-- Frankfurter Reference Rate Modal -->
 <div class="modalback" id="rateModal" role="dialog" aria-modal="true" aria-labelledby="rateModalTitle">
   <div class="modal">
     <h3 id="rateModalTitle">USD ⇄ NGN Exchange Rate</h3>
-    <p>Connected directly to the <b>Frankfurter API</b> (Central Bank of Nigeria feed). All items and profits automatically convert using this rate.</p>
+    <p>The <b>Frankfurter API</b> returns a blended reference rate built from central-bank and other official-source data. It is not an official CBN fixing, and it is not a guaranteed bank or payment-provider quote. À𐌊Ọ𐌔Í𐌋Ẹ uses it as a conversion reference; check the rate and fees available to you before a transaction.</p>
 
     <div class="fx-status-box">
       <div>
-        <div style="font-weight:700;color:var(--text)" id="fxSourceTitle">Frankfurter Live Feed</div>
+        <div style="font-weight:700;color:var(--text)" id="fxSourceTitle">Frankfurter blended reference rate</div>
         <div style="color:var(--muted);margin-top:2px" id="fxSourceMeta">Connecting to api.frankfurter.dev…</div>
       </div>
-      <button type="button" class="btn small primary" id="syncFrankfurterBtn" onclick="fetchLiveNgnRate({ silent: false })">↻ Sync Live Rate</button>
+      <button type="button" class="btn small primary" id="syncFrankfurterBtn" onclick="fetchLiveNgnRate({ silent: false })">↻ Refresh reference rate</button>
     </div>
 
     <div class="fieldgrid">
@@ -1979,7 +1981,7 @@ body:not([data-auth="in"]) .floating-dock{display:none !important}
       </div>
     </div>
     <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">
-      <button type="button" class="chip" id="applyLiveChip" onclick="applyLastLiveRate()">Use Live Frankfurter Rate</button>
+      <button type="button" class="chip" id="applyLiveChip" onclick="applyLastLiveRate()">Use latest Frankfurter reference rate</button>
       <button type="button" class="chip" onclick="$('ngnRateInput').value = 1450">₦1,450 (Custom)</button>
       <button type="button" class="chip" onclick="$('ngnRateInput').value = 1550">₦1,550 (Custom)</button>
     </div>
@@ -2284,9 +2286,9 @@ function daysInStock(addedAt) {
 }
 
 /* ==========================================================================
-   LIVE FRANKFURTER API NAIRA (NGN) ENGINE + DUAL-CURRENCY CONVERSION
+   FRANKFURTER BLENDED REFERENCE RATE + DUAL-CURRENCY CONVERSION
    Canonical values are stored in USD; displaying or entering in NGN converts
-   automatically using the live Frankfurter API rate (or custom override).
+   using the latest available Frankfurter reference rate (or a custom override).
    ========================================================================== */
 let state = {
   currency: 'USD', // 'USD' | 'NGN'
@@ -2306,7 +2308,7 @@ async function fetchLiveNgnRate({ silent = true } = {}) {
   if (dot) dot.className = 'live-dot loading';
   if (syncBtn) {
     syncBtn.disabled = true;
-    syncBtn.textContent = 'Syncing…';
+    syncBtn.textContent = 'Refreshing…';
   }
 
   try {
@@ -2345,7 +2347,7 @@ async function fetchLiveNgnRate({ silent = true } = {}) {
     state.liveFrankfurterRate = rate;
     state.ngnRate = rate;
     state.rateStatus = 'live';
-    state.rateDate = dateStr || new Date().toISOString().slice(0, 10);
+    state.rateDate = dateStr || '';
 
     if (state.currency === 'NGN' && prevRate > 0 && Math.abs(prevRate - rate) > 0.001) {
       const ratio = rate / prevRate;
@@ -2358,15 +2360,20 @@ async function fetchLiveNgnRate({ silent = true } = {}) {
     if ($('ngnRateInput')) $('ngnRateInput').value = rate.toFixed(2);
     if (Math.abs(prevRate - rate) > 0.0001 || prevDate !== state.rateDate) persist(true, false);
     else renderAll();
-    if (!silent) toast(`Synced Frankfurter live rate: $1 = ₦${rate.toLocaleString('en-NG', { maximumFractionDigits: 2 })}`);
+    if (!silent) toast(`Fetched latest Frankfurter reference rate: $1 = ₦${rate.toLocaleString('en-NG', { maximumFractionDigits: 2 })}`);
   } catch {
     state.rateStatus = 'offline';
     syncCurrencyLabels();
-    if (!silent) toast('Offline — using saved NGN rate. Check your connection to sync.');
+    if (!silent) {
+      const source = state.rateDate
+        ? `the last fetched Frankfurter reference rate (${state.rateDate})`
+        : 'the built-in fallback estimate';
+      toast(`Offline — using ${source}. Refresh when connected.`);
+    }
   } finally {
     if (syncBtn) {
       syncBtn.disabled = false;
-      syncBtn.textContent = '↻ Sync Live Rate';
+      syncBtn.textContent = '↻ Refresh reference rate';
     }
   }
 }
@@ -2516,7 +2523,23 @@ function syncCurrencyLabels() {
 
   $('btnCurrUSD').classList.toggle('active', !isNgn);
   $('btnCurrNGN').classList.toggle('active', isNgn);
-  $('navRateText').textContent = `$1 = ₦${rateRounded}`;
+  $('btnCurrUSD').setAttribute('aria-pressed', String(!isNgn));
+  $('btnCurrNGN').setAttribute('aria-pressed', String(isNgn));
+  const hasDatedReference = Boolean(state.rateDate);
+  const isUncachedFallback = state.rateStatus === 'offline' && !hasDatedReference;
+  $('navRateText').textContent = `$1 ${isUncachedFallback ? '≈' : '='} ₦${rateRounded}`;
+  const ratePill = $('ratePillBtn');
+  const rateDescription = state.rateStatus === 'live'
+    ? `Latest Frankfurter blended reference rate${hasDatedReference ? ' · observation date ' + state.rateDate : ''}`
+    : state.rateStatus === 'custom'
+      ? `Custom conversion rate active${hasDatedReference ? ' · last Frankfurter observation ' + state.rateDate : ''}`
+      : state.rateStatus === 'offline'
+        ? hasDatedReference
+          ? `Saved Frankfurter reference rate · last observation ${state.rateDate} · offline`
+          : 'Built-in fallback estimate · no dated Frankfurter reference rate is available offline'
+        : 'Loading the latest Frankfurter reference rate';
+  ratePill.title = rateDescription + '. Open to view or change the conversion rate.';
+  ratePill.setAttribute('aria-label', rateDescription + `. One US dollar ${isUncachedFallback ? 'is approximately' : 'equals'} ${rateStr} Nigerian naira. Open conversion-rate settings.`);
   $('inlineSwitchTarget').textContent = isNgn ? 'USD ($)' : 'NGN (₦)';
   $('quickAddCurrTag').textContent = state.currency;
   $('chartCurrLabel').textContent = state.currency;
@@ -2526,31 +2549,44 @@ function syncCurrencyLabels() {
     ? 'Type e.g. "Jordan 4 Bred, cost 190000, ask 290000, Sneakers" and press Enter'
     : 'Type e.g. "Jordan 4 Bred, cost 140, ask 215, Sneakers" and press Enter';
 
-  // Update Frankfurter status indicators across Nav, Modal, and Refero Onboarding Rail
+  // Update Frankfurter status indicators across Nav, Modal, and Refero Onboarding Rail.
   const dot = $('navLiveDot');
+  const referenceValue = state.liveFrankfurterRate.toLocaleString('en-NG', { maximumFractionDigits: 2 });
   if (state.rateStatus === 'live') {
     dot.className = 'live-dot';
-    $('fxSourceTitle').textContent = `Live Frankfurter Rate: $1 = ₦${rateStr}`;
-    $('fxSourceMeta').textContent = `Official CBN feed via api.frankfurter.dev${state.rateDate ? ' · Date: ' + state.rateDate : ''}`;
-    $('refFxLabel').textContent = `Frankfurter Live: $1 = ₦${rateRounded}`;
+    $('fxSourceTitle').textContent = `Frankfurter reference rate: $1 = ₦${rateStr}`;
+    $('fxSourceMeta').textContent = `Latest blended Frankfurter reference rate · api.frankfurter.dev${hasDatedReference ? ' · Observation date: ' + state.rateDate : ''}`;
+    $('refFxLabel').textContent = `Frankfurter reference: $1 = ₦${rateRounded}`;
   } else if (state.rateStatus === 'custom') {
     dot.className = 'live-dot';
-    $('fxSourceTitle').textContent = `Custom Rate Active: $1 = ₦${rateStr}`;
-    $('fxSourceMeta').textContent = `Last Frankfurter live rate: ₦${state.liveFrankfurterRate.toLocaleString('en-NG', { maximumFractionDigits: 2 })}`;
+    $('fxSourceTitle').textContent = `Custom rate active: $1 = ₦${rateStr}`;
+    $('fxSourceMeta').textContent = hasDatedReference
+      ? `Last Frankfurter reference rate: ₦${referenceValue} · Observation date: ${state.rateDate}`
+      : 'No dated Frankfurter reference rate has been fetched in this session.';
     $('refFxLabel').textContent = `Custom FX: $1 = ₦${rateRounded}`;
   } else if (state.rateStatus === 'offline') {
     dot.className = 'live-dot offline';
-    $('fxSourceTitle').textContent = `Cached Rate: $1 = ₦${rateStr}`;
-    $('fxSourceMeta').textContent = 'Offline mode — click Sync Live Rate when connected.';
-    $('refFxLabel').textContent = `Cached FX: $1 = ₦${rateRounded}`;
+    $('fxSourceTitle').textContent = hasDatedReference
+      ? `Cached Frankfurter reference rate: $1 = ₦${rateStr}`
+      : `Built-in fallback estimate: $1 ≈ ₦${rateStr}`;
+    $('fxSourceMeta').textContent = hasDatedReference
+      ? `Offline mode · last Frankfurter observation: ${state.rateDate}. Refresh when connected.`
+      : 'No Frankfurter reference rate could be retrieved. This is the built-in fallback estimate, not a current quote.';
+    $('refFxLabel').textContent = hasDatedReference
+      ? `Cached reference: $1 = ₦${rateRounded}`
+      : `Fallback estimate: $1 ≈ ₦${rateRounded}`;
   } else {
     dot.className = 'live-dot loading';
-    $('fxSourceTitle').textContent = `Syncing Frankfurter Rate… ($1 = ₦${rateStr})`;
-    $('fxSourceMeta').textContent = 'Connecting to api.frankfurter.dev…';
-    $('refFxLabel').textContent = `Syncing FX: $1 = ₦${rateRounded}`;
+    $('fxSourceTitle').textContent = `Loading latest Frankfurter reference rate… ($1 = ₦${rateStr})`;
+    $('fxSourceMeta').textContent = hasDatedReference
+      ? `Last saved observation: ${state.rateDate} · checking for a newer reference rate.`
+      : 'No dated reference rate is available yet. Connecting to api.frankfurter.dev…';
+    $('refFxLabel').textContent = `Loading reference rate: $1 = ₦${rateRounded}`;
   }
 
-  $('applyLiveChip').textContent = `Live Frankfurter (₦${state.liveFrankfurterRate.toLocaleString('en-NG', { maximumFractionDigits: 2 })})`;
+  $('applyLiveChip').textContent = hasDatedReference || state.rateStatus === 'live'
+    ? `Latest Frankfurter reference (₦${referenceValue})`
+    : `Built-in fallback estimate (₦${referenceValue})`;
 
   document.querySelectorAll('.active-sym').forEach(el => { el.textContent = sym; });
   document.querySelectorAll('.active-curr-label').forEach(el => {
@@ -2597,7 +2633,7 @@ function openLegalModal(type) {
   } else {
     $('legalTitle').textContent = 'Terms & Conditions';
     $('legalContent').innerHTML = `
-      <p><b>1. Informational tool:</b> À𐌊Ọ𐌔Í𐌋Ẹ helps you estimate resale margins, fees, and currency conversions between USD ($) and NGN (₦) using Frankfurter API rates. Always verify final platform fees and exchange rates before buying or selling.</p>
+      <p><b>1. Informational tool:</b> À𐌊Ọ𐌔Í𐌋Ẹ helps you estimate resale margins, fees, and currency conversions between USD ($) and NGN (₦) using Frankfurter reference rates. Always verify final platform fees and exchange rates before buying or selling.</p>
       <p><b>2. Your account:</b> access to your workspace requires signing in with Google. You are responsible for activity under your account.</p>
       <p><b>3. Backups:</b> your workspace is saved to the cloud automatically, but we still recommend downloading periodic backups from the Backups &amp; Export tab.</p>
       <p><b>4. Fair use:</b> you agree not to misuse forms or automated scripts against the service.</p>
@@ -3158,10 +3194,63 @@ function renderExpenses() {
 /* Waitlist Signup */
 
 /* Modals & Inline Form Validation */
-function openModal(id) { $(id).classList.add('show'); }
-function closeModal(id) { $(id).classList.remove('show'); }
-document.querySelectorAll('.modalback').forEach(m => {
-  m.addEventListener('click', e => { if (e.target === m) m.classList.remove('show'); });
+const modalFocusReturn = new WeakMap();
+
+function getModalFocusables(modal) {
+  return [...modal.querySelectorAll(
+    'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+  )].filter(el => {
+    const style = getComputedStyle(el);
+    return el.getClientRects().length > 0 && style.visibility !== 'hidden' && !el.closest('[hidden]');
+  });
+}
+
+function openModal(id) {
+  const modal = $(id);
+  if (!modal) return;
+  if (!modal.classList.contains('show')) modalFocusReturn.set(modal, document.activeElement);
+  modal.classList.add('show');
+  requestAnimationFrame(() => {
+    if (!modal.classList.contains('show')) return;
+    const focusables = getModalFocusables(modal);
+    const target = focusables[0] || modal;
+    if (target === modal && !modal.hasAttribute('tabindex')) modal.setAttribute('tabindex', '-1');
+    target.focus({ preventScroll: true });
+  });
+}
+
+function closeModal(id) {
+  const modal = $(id);
+  if (!modal) return;
+  modal.classList.remove('show');
+  const previous = modalFocusReturn.get(modal);
+  modalFocusReturn.delete(modal);
+  if (previous?.isConnected && typeof previous.focus === 'function') {
+    previous.focus({ preventScroll: true });
+  }
+}
+
+document.querySelectorAll('.modalback').forEach(modal => {
+  modal.addEventListener('click', event => {
+    if (event.target === modal) closeModal(modal.id);
+  });
+  modal.addEventListener('keydown', event => {
+    if (event.key !== 'Tab') return;
+    const focusables = getModalFocusables(modal);
+    if (!focusables.length) {
+      event.preventDefault();
+      return;
+    }
+    const first = focusables[0];
+    const last = focusables[focusables.length - 1];
+    if (event.shiftKey && (document.activeElement === first || !modal.contains(document.activeElement))) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && (document.activeElement === last || !modal.contains(document.activeElement))) {
+      event.preventDefault();
+      first.focus();
+    }
+  });
 });
 
 function clearFieldError(fieldId) {
@@ -3906,7 +3995,7 @@ $('importJsonInput').addEventListener('change', async e => {
 /* Keyboard Shortcuts */
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape') {
-    document.querySelectorAll('.modalback.show').forEach(m => m.classList.remove('show'));
+    document.querySelectorAll('.modalback.show').forEach(m => closeModal(m.id));
     return;
   }
   if (!CLOUD.uid) return; // workspace shortcuts are inert until the auth guard passes
@@ -4387,7 +4476,7 @@ async function syncNow() {
   const btn = $('syncNowBtn');
   if (!CLOUD.uid) return;
   btn.disabled = true;
-  btn.textContent = 'Syncing…';
+  btn.textContent = 'Refreshing…';
   try {
     CLOUD.dirty = true; // force a fresh write of the current workspace
     setSyncStatus('saving');
