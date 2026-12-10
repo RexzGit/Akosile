@@ -208,20 +208,32 @@ async function checkPage(page, label, errors) {
     }
     const comparisonSlider = page.locator('#baBox');
     if (await comparisonSlider.count()) {
-      await comparisonSlider.focus();
+      // Avoid smooth-scroll settling from focus placement contaminating the
+      // keyboard-scroll assertion on narrow mobile viewports.
+      await page.evaluate(() => { document.documentElement.style.scrollBehavior = 'auto'; });
+      await comparisonSlider.evaluate(el => el.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'instant' }));
       const sliderBounds = await comparisonSlider.boundingBox();
       if (sliderBounds) {
-        // Position the pointer at the slider's initial 64% split so the
-        // following ArrowRight assertion has a deterministic starting value.
+        // Set pointer position before focusing, leaving keyboard input in control.
         await page.mouse.move(
           sliderBounds.x + sliderBounds.width * 0.64,
           sliderBounds.y + sliderBounds.height / 2
         );
       }
+      await comparisonSlider.focus();
+      await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+      await page.evaluate(() => {
+        window.__lastSliderKeyPrevented = false;
+        document.addEventListener('keydown', event => {
+          if (event.target?.id === 'baBox') window.__lastSliderKeyPrevented = event.defaultPrevented;
+        }, { once: true });
+      });
+      const sliderFocusedBeforeArrow = await comparisonSlider.evaluate(el => document.activeElement === el);
       const beforeArrowScroll = await page.evaluate(() => window.scrollY);
       await page.keyboard.press('ArrowRight');
       const rightValue = Number(await comparisonSlider.getAttribute('aria-valuenow'));
       const rightValueText = await comparisonSlider.getAttribute('aria-valuetext');
+      const keyPrevented = await page.evaluate(() => window.__lastSliderKeyPrevented);
       const afterArrowScroll = await page.evaluate(() => window.scrollY);
       await page.keyboard.press('Home');
       const homeValue = Number(await comparisonSlider.getAttribute('aria-valuenow'));
@@ -243,7 +255,8 @@ async function checkPage(page, label, errors) {
       if (endPosition !== '94.00%' || !finalSliderState.focused || finalSliderState.value !== '94' || finalSliderState.position !== '94.00%') {
         failures.push(`${label}: comparison slider reset while keyboard-focused pointer left (end=${endPosition}, final=${JSON.stringify(finalSliderState)})`);
       }
-      if (afterArrowScroll !== beforeArrowScroll) failures.push(`${label}: comparison slider arrow key scrolled the page`);
+      if (!sliderFocusedBeforeArrow || !keyPrevented) failures.push(`${label}: comparison slider did not receive/prevent ArrowRight (focused=${sliderFocusedBeforeArrow}, prevented=${keyPrevented})`);
+      if (afterArrowScroll !== beforeArrowScroll) failures.push(`${label}: comparison slider arrow key scrolled the page (${beforeArrowScroll} → ${afterArrowScroll})`);
     }
     if (!layout.headingText) failures.push(`${label}: landing hero heading is missing`);
     if (layout.landingBackground !== 'rgb(10, 10, 10)') failures.push(`${label}: landing page is not using the dark commerce background (${layout.landingBackground})`);
