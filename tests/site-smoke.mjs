@@ -362,12 +362,13 @@ try {
     return {
       hiddenByReveal: heading ? Number(getComputedStyle(heading).opacity) < 0.99 : true,
       transitionDuration: heading ? getComputedStyle(heading).transitionDuration : null,
+      sliderTransition: slider ? getComputedStyle(slider.querySelector('.ba-before')).transitionDuration : null,
       sliderValue: slider?.getAttribute('aria-valuenow') ?? null,
       sliderPosition: slider?.style.getPropertyValue('--split') ?? null
     };
   });
   if (reducedState.hiddenByReveal) failures.push('reduced motion: landing hero remains hidden');
-  if (reducedState.sliderValue !== '94' || reducedState.sliderPosition !== '94.00%') {
+  if (reducedState.sliderValue !== '94' || reducedState.sliderPosition !== '94.00%' || reducedState.sliderTransition !== '0s') {
     failures.push('reduced motion: comparison slider did not update instantly without animation');
   }
   if (reducedErrors.length) failures.push(...reducedErrors.map(message => `reduced-motion landing: uncaught page error: ${message}`));
