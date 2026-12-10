@@ -889,3 +889,86 @@ body.workspace-page footer {
   from { opacity: .55; transform: translateY(5px); }
   to { opacity: 1; transform: translateY(0); }
 }
+
+
+/* ---------- Final motion and canvas compositor pass ---------- */
+/* Keep the slats in one predictable layer: texture below content, above the page. */
+body.landing-page #ditherCanvas,
+body.landing-page #particlesCanvas {
+  z-index: 0 !important;
+}
+body.landing-page .shell {
+  position: relative !important;
+  z-index: 2 !important;
+}
+body.landing-page #heroSlats.hero-slats {
+  display: block !important;
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100vw !important;
+  height: 100vh !important;
+  height: 100dvh !important;
+  z-index: 1 !important;
+  overflow: hidden !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background:
+    radial-gradient(ellipse at 74% 24%, rgba(80, 91, 67, .045), transparent 44%),
+    linear-gradient(145deg, rgba(20, 24, 19, .012), transparent 52%) !important;
+  opacity: .19 !important;
+  mix-blend-mode: multiply !important;
+  isolation: isolate !important;
+  pointer-events: none !important;
+  contain: strict;
+}
+body.landing-page #heroSlats.hero-slats canvas {
+  position: absolute !important;
+  inset: 0 !important;
+  display: block !important;
+  width: 100% !important;
+  height: 100% !important;
+  opacity: .9 !important;
+  pointer-events: none !important;
+}
+/* Visible when WebGL2 or the hosted shader module is unavailable. */
+body.landing-page #heroSlats.hero-slats.hero-slats--fallback {
+  opacity: .16 !important;
+  background:
+    radial-gradient(ellipse at 72% 28%, rgba(106, 119, 85, .11), transparent 42%),
+    repeating-linear-gradient(132deg, rgba(36, 42, 31, .055) 0 1px, transparent 1px 30px),
+    repeating-linear-gradient(42deg, rgba(36, 42, 31, .028) 0 1px, transparent 1px 44px) !important;
+}
+body.landing-page #heroSlats.hero-slats.hero-slats--fallback canvas { display: none !important; }
+
+/* Fade-up is deliberately limited to opacity and transform for compositor-friendly motion. */
+.lux-reveal-ready .lux-reveal {
+  opacity: 0;
+  transform: translate3d(0, 22px, 0);
+  transition:
+    opacity .78s cubic-bezier(.22, 1, .36, 1),
+    transform .92s cubic-bezier(.22, 1, .36, 1);
+  transition-delay: var(--lux-reveal-delay, 0ms);
+  will-change: opacity, transform;
+}
+.lux-reveal-ready .lux-reveal.is-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+.lux-reveal-ready .lux-reveal.is-visible {
+  will-change: auto;
+}
+@media (max-width: 820px) {
+  body.landing-page #heroSlats.hero-slats { opacity: .12 !important; }
+  body.landing-page #heroSlats.hero-slats.hero-slats--fallback { opacity: .11 !important; }
+  .lux-reveal-ready .lux-reveal { transform: translate3d(0, 15px, 0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  body.landing-page #heroSlats.hero-slats { opacity: .09 !important; }
+  .lux-reveal-ready .lux-reveal,
+  .lux-reveal-ready .lux-reveal.is-visible {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+    will-change: auto !important;
+  }
+}
