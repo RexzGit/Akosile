@@ -81,6 +81,7 @@ async function checkPage(page, label, errors) {
       documentWidth: document.documentElement.scrollWidth,
       bodyWidth: document.body.scrollWidth,
       landingBackground: getComputedStyle(document.body).backgroundColor,
+      browserThemeColor: document.querySelector('meta[name="theme-color"]')?.content ?? null,
       heroHeadingColor: heading ? getComputedStyle(heading).color : null,
       primaryActionBackground: (() => {
         const action = document.querySelector('.heroactions .btn.primary');
@@ -201,6 +202,7 @@ async function checkPage(page, label, errors) {
     }
     if (!layout.headingText) failures.push(`${label}: landing hero heading is missing`);
     if (layout.landingBackground !== 'rgb(10, 10, 10)') failures.push(`${label}: landing page is not using the dark commerce background (${layout.landingBackground})`);
+    if (layout.browserThemeColor !== '#0a0a0a') failures.push(`${label}: browser toolbar theme colour is not matte black (${layout.browserThemeColor})`);
     if (layout.heroHeadingColor !== 'rgb(255, 255, 255)') failures.push(`${label}: landing hero heading is not high-contrast white (${layout.heroHeadingColor})`);
     if (layout.primaryActionBackground !== 'rgb(200, 245, 96)') failures.push(`${label}: lime primary action styling is missing (${layout.primaryActionBackground})`);
     if (layout.comparisonBackground !== 'rgb(17, 17, 17)') failures.push(`${label}: hero comparison surface is not dark (${layout.comparisonBackground})`);
