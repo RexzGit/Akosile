@@ -2,12 +2,80 @@ rules_version = '2';
 
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Every account owns exactly one workspace document: users/{Firebase Auth UID}.
-    // Never use a client-supplied email or display name for authorization.
+    function isWorkspaceOwner(userId) {
+      return request.auth != null && request.auth.uid == userId;
+    }
+
+    // Keep the stored document aligned with the exact structure emitted by
+    // workspace.html. This is a shape/size guard, not a substitute for UID auth.
+    function hasValidWorkspaceShape(data) {
+      return data.keys().hasAll([
+               'inventory', 'expenses', 'currency', 'ngnRate',
+               'liveFrankfurterRate', 'rateDate', 'snapshots',
+               'preferences', 'forecast', 'updatedAt'
+             ])
+          && data.keys().hasOnly([
+               'inventory', 'expenses', 'currency', 'ngnRate',
+               'liveFrankfurterRate', 'rateDate', 'snapshots',
+               'preferences', 'forecast', 'updatedAt'
+             ])
+          && data.inventory is list
+          && data.inventory.size() <= 1500
+          && data.expenses is list
+          && data.expenses.size() <= 1500
+          && data.snapshots is list
+          && data.snapshots.size() <= 3
+          && data.currency in ['USD', 'NGN']
+          && data.ngnRate is number
+          && data.ngnRate >= 1
+          && data.ngnRate <= 1000000
+          && data.liveFrankfurterRate is number
+          && data.liveFrankfurterRate >= 1
+          && data.liveFrankfurterRate <= 1000000
+          && data.rateDate is string
+          && data.rateDate.size() <= 24
+          && data.preferences is map
+          && data.preferences.keys().hasAll(['theme', 'font'])
+          && data.preferences.keys().hasOnly(['theme', 'font'])
+          && data.preferences.theme in ['violet', 'ocean', 'emerald', 'rose', 'amber']
+          && data.preferences.font in [
+               'readex', 'moqarin', 'blockblueprint', 'transcity', 'runiga',
+               'mileast', 'qilka', 'graenmetal', 'dystopiancanticle', 'satoshi',
+               'general', 'cabinet', 'jakarta', 'dm', 'manrope', 'space',
+               'outfit', 'sora', 'urbanist', 'nunito', 'ibm', 'source',
+               'playfair', 'inter', 'system', 'georgia'
+             ]
+          && data.forecast is map
+          && data.forecast.keys().hasAll([
+               'targetProfit', 'avgProfit', 'workDays', 'avgSalePrice'
+             ])
+          && data.forecast.keys().hasOnly([
+               'targetProfit', 'avgProfit', 'workDays', 'avgSalePrice'
+             ])
+          && data.forecast.targetProfit is number
+          && data.forecast.targetProfit >= 0
+          && data.forecast.targetProfit <= 100000000000
+          && data.forecast.avgProfit is number
+          && data.forecast.avgProfit >= 0
+          && data.forecast.avgProfit <= 100000000000
+          && data.forecast.avgSalePrice is number
+          && data.forecast.avgSalePrice >= 0
+          && data.forecast.avgSalePrice <= 100000000000
+          && data.forecast.workDays is number
+          && data.forecast.workDays >= 1
+          && data.forecast.workDays <= 31
+          && data.updatedAt == request.time;
+    }
+
+    // Each user can read and update only their own workspace document.
+    // Never authorize using client-supplied email addresses or display names.
     match /users/{userId} {
-      allow read, create, update: if request.auth != null
-                                  && request.auth.uid == userId;
-      // Workspace deletion should be an explicit, separately confirmed feature.
+      allow get: if isWorkspaceOwner(userId);
+      allow list: if isWorkspaceOwner(userId);
+      allow create, update: if isWorkspaceOwner(userId)
+                            && hasValidWorkspaceShape(request.resource.data);
+      // Deletion remains disabled until a dedicated, confirmed account-data
+      // deletion flow is implemented.
       allow delete: if false;
     }
 
