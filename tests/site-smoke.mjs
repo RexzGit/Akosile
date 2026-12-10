@@ -177,6 +177,18 @@ async function checkPage(page, label, errors) {
         const banner = document.querySelector('.cookie-banner.show');
         return banner ? Math.round(banner.getBoundingClientRect().height) : 0;
       })(),
+      cookieBannerPosition: (() => {
+        const banner = document.querySelector('.cookie-banner.show');
+        return banner ? getComputedStyle(banner).position : null;
+      })(),
+      cookieOverlapsHero: (() => {
+        const banner = document.querySelector('.cookie-banner.show');
+        const hero = document.querySelector('.hero');
+        if (!banner || !hero) return false;
+        const consent = banner.getBoundingClientRect();
+        const content = hero.getBoundingClientRect();
+        return consent.bottom > content.top + 1 && consent.top < content.bottom - 1;
+      })(),
       headingText: heading?.innerText?.trim() || '',
       slatsPosition: slats ? getComputedStyle(slats).position : null,
       slatsZ: slats ? Number(getComputedStyle(slats).zIndex) : null,
@@ -325,6 +337,8 @@ async function checkPage(page, label, errors) {
     if (layout.cookieBounds && (layout.cookieBounds.left < -1 || layout.cookieBounds.right > layout.viewportWidth + 1 || layout.cookieBounds.top < -1 || layout.cookieBounds.bottom > layout.viewportHeight + 1)) {
       failures.push(`${label}: cookie banner extends outside the viewport`);
     }
+    if (layout.cookieBannerPosition !== 'relative') failures.push(`${label}: consent banner is not in normal document flow (${layout.cookieBannerPosition})`);
+    if (label.endsWith('landing') && layout.cookieOverlapsHero) failures.push(`${label}: consent banner overlaps the hero content`);
     if (layout.cookiePrimaryBackground !== 'rgb(200, 245, 96)') failures.push(`${label}: cookie banner primary action is not lime (${layout.cookiePrimaryBackground})`);
     if (layout.cookieDisclosureLength > 130) failures.push(`${label}: cookie notice has grown beyond its compact copy limit (${layout.cookieDisclosureLength} chars)`);
     if (!layout.cookieDisclosureText.includes('Workspace and appearance sync with Firebase') ||
