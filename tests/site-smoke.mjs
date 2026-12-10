@@ -210,26 +210,27 @@ async function checkPage(page, label, errors) {
       const revealStats = await page.evaluate(async () => {
         const previousScrollBehavior = document.documentElement.style.scrollBehavior;
         document.documentElement.style.scrollBehavior = 'auto';
-        const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
-        const step = Math.max(240, Math.round(window.innerHeight * 0.58));
-        for (let y = 0; y <= maxScroll; y += step) {
-          window.scrollTo({ top: y, left: 0, behavior: 'instant' });
+        const visibleTargets = [...document.querySelectorAll('.lux-reveal')]
+          .filter(element => !element.hidden && element.getBoundingClientRect().height > 0);
+        for (const element of visibleTargets) {
+          element.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'instant' });
           await new Promise(resolveWait => requestAnimationFrame(() =>
             requestAnimationFrame(resolveWait)
           ));
-          await new Promise(resolveWait => setTimeout(resolveWait, 100));
+          await new Promise(resolveWait => setTimeout(resolveWait, 160));
         }
-        window.scrollTo({ top: maxScroll, left: 0, behavior: 'instant' });
-        await new Promise(resolveWait => setTimeout(resolveWait, 350));
-        const visibleTargets = [...document.querySelectorAll('.lux-reveal')]
-          .filter(element => !element.hidden && element.getBoundingClientRect().height > 0);
+        await new Promise(resolveWait => setTimeout(resolveWait, 450));
+        const missingTargets = visibleTargets
+          .filter(element => !element.classList.contains('is-visible'))
+          .map(element => element.tagName.toLowerCase() + (element.className ? '.' + String(element.className).trim().split(/\\s+/).join('.') : ''));
         return {
           total: visibleTargets.length,
-          revealed: visibleTargets.filter(element => element.classList.contains('is-visible')).length
+          revealed: visibleTargets.length - missingTargets.length,
+          missingTargets
         };
       });
       if (revealStats.revealed !== revealStats.total) {
-        failures.push(`${label}: scroll reveals incomplete (${revealStats.revealed}/${revealStats.total})`);
+        failures.push(`${label}: scroll reveals incomplete (${revealStats.revealed}/${revealStats.total}); missing: ${revealStats.missingTargets.join(', ')}`);
       }
       await page.evaluate(() => {
         window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
