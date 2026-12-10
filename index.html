@@ -1866,20 +1866,6 @@ function downloadSiteFile(kind) {
   toast(`Downloaded ${a.download}`);
 }
 
-  const origin = location.origin && location.origin !== 'null' ? location.origin : 'https://À𐌊Ọ𐌔Í𐌋Ẹapp';
-  const isSitemap = kind === 'sitemap';
-  const content = isSitemap
-    ? `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>${origin}/</loc><changefreq>weekly</changefreq><priority>1.0</priority></url>\n</urlset>`
-    : `User-agent: *\nAllow: /\nSitemap: ${origin}/sitemap.xml\n`;
-  const blob = new Blob([content], { type: isSitemap ? 'application/xml' : 'text/plain' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = isSitemap ? 'sitemap.xml' : 'robots.txt';
-  a.click();
-  URL.revokeObjectURL(url);
-  toast(`Downloaded ${a.download}`);
-}
 
 /* Custom 404 Handler */
 const VALID_HASHES = new Set(['', '#', '#top', '#categories', '#how-it-works']);
