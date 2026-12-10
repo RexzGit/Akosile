@@ -71,7 +71,6 @@ service cloud.firestore {
     // Never authorize using client-supplied email addresses or display names.
     match /users/{userId} {
       allow get: if isWorkspaceOwner(userId);
-      allow list: if isWorkspaceOwner(userId);
       allow create, update: if isWorkspaceOwner(userId)
                             && hasValidWorkspaceShape(request.resource.data);
       // Deletion remains disabled until a dedicated, confirmed account-data
