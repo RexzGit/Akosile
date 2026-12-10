@@ -377,16 +377,28 @@ try {
     await page.screenshot({ path: `artifacts/${viewport.name}-landing.png`, fullPage: true });
     // Legal dialog: verify open, keyboard close, and backdrop close paths.
     const legalDialog = page.locator('#legalModal');
-    await page.evaluate(() => openLegalModal('privacy'));
+    await page.evaluate(() => {
+      document.querySelector('#baBox')?.focus();
+      openLegalModal('privacy');
+    });
+    await page.waitForFunction(() => {
+      const modal = document.querySelector('#legalModal');
+      return !!modal?.classList.contains('show') && modal.contains(document.activeElement);
+    }, null, { timeout: 2000 });
     if (!(await legalDialog.evaluate(el => el.classList.contains('show')))) {
       failures.push(`${viewport.name} landing: Privacy Policy dialog did not open`);
     }
     if (!(await page.locator('#legalContent').innerText()).includes('External services')) {
       failures.push(`${viewport.name} landing: Privacy Policy content is missing`);
     }
+    const legalFocusInside = await legalDialog.evaluate(el => el.contains(document.activeElement));
+    if (!legalFocusInside) failures.push(`${viewport.name} landing: opening the legal dialog did not move keyboard focus inside`);
     await page.keyboard.press('Escape');
     if (await legalDialog.evaluate(el => el.classList.contains('show'))) {
       failures.push(`${viewport.name} landing: Escape did not close the legal dialog`);
+    }
+    if (!(await page.evaluate(() => document.activeElement?.id === 'baBox'))) {
+      failures.push(`${viewport.name} landing: closing the legal dialog did not restore focus to its trigger`);
     }
     await page.evaluate(() => openLegalModal('terms'));
     await page.evaluate(() => {
@@ -395,6 +407,9 @@ try {
     });
     if (await legalDialog.evaluate(el => el.classList.contains('show'))) {
       failures.push(`${viewport.name} landing: clicking the legal backdrop did not close the dialog`);
+    }
+    if (!(await page.evaluate(() => document.activeElement?.id === 'baBox'))) {
+      failures.push(`${viewport.name} landing: backdrop close did not restore focus`);
     }
     const consentBanner = page.locator('body.landing-page .cookie-banner');
     const consentChoice = page.locator('body.landing-page .cookie-banner .btn').first();
@@ -418,6 +433,44 @@ try {
     pageErrors.length = 0;
     await page.goto(`${baseUrl}/workspace.html`, { waitUntil: 'domcontentloaded', timeout: 30000 });
     await checkPage(page, `${viewport.name} workspace`, pageErrors);
+    await page.evaluate(() => {
+      document.body.tabIndex = -1;
+      document.body.focus();
+      openModal('confirmModal');
+    });
+    await page.waitForFunction(() => {
+      const modal = document.querySelector('#confirmModal');
+      return !!modal?.classList.contains('show') && modal.contains(document.activeElement);
+    }, null, { timeout: 2000 });
+    const focusCycle = await page.evaluate(() => {
+      const modal = document.querySelector('#confirmModal');
+      const focusables = getModalFocusables(modal);
+      return {
+        count: focusables.length,
+        firstText: focusables[0]?.textContent?.trim() || '',
+        lastText: focusables.at(-1)?.textContent?.trim() || ''
+      };
+    });
+    if (focusCycle.count < 2) failures.push(`${viewport.name} workspace: confirmation dialog does not expose two keyboard controls`);
+    await page.keyboard.press('Tab');
+    const tabWrapped = await page.evaluate(() => {
+      const controls = getModalFocusables(document.querySelector('#confirmModal'));
+      return document.activeElement === controls.at(-1);
+    });
+    if (focusCycle.count >= 2 && !tabWrapped) failures.push(`${viewport.name} workspace: Tab did not cycle through dialog controls`);
+    await page.keyboard.press('Tab');
+    const tabReturned = await page.evaluate(() => {
+      const controls = getModalFocusables(document.querySelector('#confirmModal'));
+      return document.activeElement === controls[0];
+    });
+    if (focusCycle.count >= 2 && !tabReturned) failures.push(`${viewport.name} workspace: Tab did not wrap to the first dialog control`);
+    await page.keyboard.press('Escape');
+    if (await page.locator('#confirmModal').evaluate(el => el.classList.contains('show'))) {
+      failures.push(`${viewport.name} workspace: Escape did not close the confirmation dialog`);
+    }
+    if (!(await page.evaluate(() => document.activeElement === document.body))) {
+      failures.push(`${viewport.name} workspace: closing the confirmation dialog did not restore prior focus`);
+    }
     const workspacePreset = await page.evaluate(() => {
       loadOrbitPreset('Rare Game Cosmetic', 'In-Game Items', 35, 60, 10);
       calculateDeal();
