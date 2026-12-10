@@ -2431,6 +2431,10 @@ document.addEventListener('mousemove', e => {
 (function initOrbit() {
   const stage = $('categories');
   const items = stage.querySelectorAll('.orbit-item');
+  if (!stage || items.length < 2) return;
+  // The current responsive presentation is a static category grid; don't run
+  // an invisible animation loop while CSS intentionally lays items in flow.
+  if (getComputedStyle(items[0]).position !== 'absolute') return;
   const rmQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
   let angle = 0;
   let paused = false;
