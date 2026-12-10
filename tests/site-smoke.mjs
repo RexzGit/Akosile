@@ -180,6 +180,7 @@ async function checkPage(page, label, errors) {
       const beforeArrowScroll = await page.evaluate(() => window.scrollY);
       await page.keyboard.press('ArrowRight');
       const rightValue = Number(await comparisonSlider.getAttribute('aria-valuenow'));
+      const rightValueText = await comparisonSlider.getAttribute('aria-valuetext');
       const afterArrowScroll = await page.evaluate(() => window.scrollY);
       await page.keyboard.press('Home');
       const homeValue = Number(await comparisonSlider.getAttribute('aria-valuenow'));
@@ -190,6 +191,7 @@ async function checkPage(page, label, errors) {
         return value >= 93.9;
       }, null, { timeout: 5000 });
       if (rightValue !== 70) failures.push(`${label}: comparison slider ArrowRight did not advance by one step`);
+      if (rightValueText !== '70 percent comparison position') failures.push(`${label}: comparison slider does not announce its value to screen readers`);
       if (homeValue !== 6 || endValue !== 94) failures.push(`${label}: comparison slider Home/End boundaries are incorrect`);
       if (afterArrowScroll !== beforeArrowScroll) failures.push(`${label}: comparison slider arrow key scrolled the page`);
     }
