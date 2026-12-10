@@ -118,6 +118,14 @@ async function checkPage(page, label, errors) {
       revealReady: document.documentElement.classList.contains('lux-reveal-ready'),
       heroRevealed: !!reveal?.classList.contains('is-visible'),
       workspaceGrid: app ? getComputedStyle(app).gridTemplateColumns : null,
+      workspaceButtonRadius: (() => {
+        const button = document.querySelector('#wsRoot .btn');
+        return button ? getComputedStyle(button).borderRadius : null;
+      })(),
+      workspaceCardRadius: (() => {
+        const card = document.querySelector('#wsRoot .stats .stat');
+        return card ? getComputedStyle(card).borderRadius : null;
+      })(),
       fontOptions: fontSelect?.options?.length ?? 0
     };
   });
@@ -191,6 +199,8 @@ async function checkPage(page, label, errors) {
     }
   } else {
     if (!layout.workspaceGrid) failures.push(`${label}: workspace app layout is missing`);
+    if (layout.workspaceButtonRadius !== '999px') failures.push(`${label}: workspace action buttons are not pill-shaped (${layout.workspaceButtonRadius})`);
+    if (layout.workspaceCardRadius !== '13px') failures.push(`${label}: workspace metric cards are not using the refined radius (${layout.workspaceCardRadius})`);
     if (layout.fontOptions < 23) failures.push(`${label}: expected workspace font choices were not found (got ${layout.fontOptions})`);
   }
   if (errors.length) failures.push(...errors.map(message => `${label}: uncaught page error: ${message}`));
