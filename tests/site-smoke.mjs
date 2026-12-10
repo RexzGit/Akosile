@@ -553,25 +553,29 @@ try {
       failures.push(`${viewport.name} workspace: closing the confirmation dialog did not restore prior focus`);
     }
     await page.evaluate(() => {
-      document.querySelector('#ratePillBtn')?.focus();
+      // The workspace chrome is behind the Google sign-in gate in CI.
+      // Use a focusable page element to test dialog focus return without
+      // pretending the hidden header control is visible.
+      document.body.tabIndex = -1;
+      document.body.focus();
       openRateModal();
     });
     await page.waitForFunction(() => {
       const modal = document.querySelector('#rateModal');
       return !!modal?.classList.contains('show') && modal.contains(document.activeElement);
     }, null, { timeout: 2000 });
-    const rateDisclosure = (await page.locator('#rateModal .modal > p').innerText()).toLowerCase();
+    const rateDisclosure = (await page.locator('#rateModal .modal > p').textContent() || '').toLowerCase();
     if (!rateDisclosure.includes('blended reference rate') ||
         !rateDisclosure.includes('not an official cbn fixing') ||
         !rateDisclosure.includes('not a guaranteed bank')) {
-      failures.push(`${viewport.name} workspace: exchange-rate disclosure does not distinguish Frankfurter from official or guaranteed rates`);
+      failures.push(`${viewport.name} workspace: exchange-rate disclosure is incomplete: ${rateDisclosure}`);
     }
     await page.keyboard.press('Escape');
     if (await page.locator('#rateModal').evaluate(el => el.classList.contains('show'))) {
       failures.push(`${viewport.name} workspace: Escape did not close the reference-rate dialog`);
     }
-    if (!(await page.evaluate(() => document.activeElement?.id === 'ratePillBtn'))) {
-      failures.push(`${viewport.name} workspace: closing the reference-rate dialog did not restore focus`);
+    if (!(await page.evaluate(() => document.activeElement === document.body))) {
+      failures.push(`${viewport.name} workspace: closing the reference-rate dialog did not restore prior focus`);
     }
     const workspaceFallback = await page.evaluate(() => {
       const previous = {
