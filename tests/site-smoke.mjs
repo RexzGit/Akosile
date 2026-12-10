@@ -79,6 +79,22 @@ async function checkPage(page, label, errors) {
       viewportWidth: window.innerWidth,
       documentWidth: document.documentElement.scrollWidth,
       bodyWidth: document.body.scrollWidth,
+      landingBackground: getComputedStyle(document.body).backgroundColor,
+      heroHeadingColor: heading ? getComputedStyle(heading).color : null,
+      primaryActionBackground: (() => {
+        const action = document.querySelector('.heroactions .btn.primary');
+        return action ? getComputedStyle(action).backgroundColor : null;
+      })(),
+      featureGridTracks: (() => {
+        const grid = document.querySelector('.bento-grid');
+        return grid ? getComputedStyle(grid).gridTemplateColumns.trim().split(/\\s+/).length : 0;
+      })(),
+      cookieBounds: (() => {
+        const banner = document.querySelector('.cookie-banner.show');
+        if (!banner) return null;
+        const rect = banner.getBoundingClientRect();
+        return { left: rect.left, right: rect.right, top: rect.top, bottom: rect.bottom, width: rect.width, height: rect.height };
+      })(),
       headingText: heading?.innerText?.trim() || '',
       slatsPosition: slats ? getComputedStyle(slats).position : null,
       slatsZ: slats ? Number(getComputedStyle(slats).zIndex) : null,
@@ -110,6 +126,14 @@ async function checkPage(page, label, errors) {
   }
   if (label.endsWith('landing')) {
     if (!layout.headingText) failures.push(`${label}: landing hero heading is missing`);
+    if (layout.landingBackground !== 'rgb(10, 10, 10)') failures.push(`${label}: landing page is not using the dark commerce background (${layout.landingBackground})`);
+    if (layout.heroHeadingColor !== 'rgb(255, 255, 255)') failures.push(`${label}: landing hero heading is not high-contrast white (${layout.heroHeadingColor})`);
+    if (layout.primaryActionBackground !== 'rgb(200, 245, 96)') failures.push(`${label}: lime primary action styling is missing (${layout.primaryActionBackground})`);
+    const expectedTracks = layout.viewportWidth > 1080 ? 3 : layout.viewportWidth > 560 ? 2 : 1;
+    if (layout.featureGridTracks !== expectedTracks) failures.push(`${label}: feature grid has ${layout.featureGridTracks} columns; expected ${expectedTracks}`);
+    if (layout.cookieBounds && (layout.cookieBounds.left < -1 || layout.cookieBounds.right > layout.viewportWidth + 1 || layout.cookieBounds.top < -1 || layout.cookieBounds.bottom > window.innerHeight + 1)) {
+      failures.push(`${label}: cookie banner extends outside the viewport`);
+    }
     if (layout.slatsPosition !== 'fixed') failures.push(`${label}: slats are not fixed to the viewport`);
     if (!(layout.shellZ > layout.slatsZ)) failures.push(`${label}: slat layer does not sit below page content`);
     if (!layout.slatsCanvas && !layout.slatsFallback) failures.push(`${label}: slat canvas has neither WebGL nor CSS fallback`);
@@ -118,7 +142,7 @@ async function checkPage(page, label, errors) {
         layout.emphasisStyle.backgroundImage !== 'none' ||
         layout.emphasisStyle.backgroundColor !== 'rgba(0, 0, 0, 0)' ||
         layout.emphasisStyle.backgroundClip !== 'border-box' ||
-        layout.emphasisStyle.webkitTextFillColor !== 'rgb(119, 125, 108)') {
+        layout.emphasisStyle.webkitTextFillColor !== 'rgb(200, 245, 96)') {
       failures.push(`${label}: emphasized hero text is still being styled as a dark text chip`);
     }
     if (!layout.revealReady || !layout.heroRevealed) failures.push(`${label}: hero fade-up did not become visible`);
