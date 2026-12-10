@@ -182,6 +182,13 @@ async function checkPage(page, label, errors) {
     const comparisonSlider = page.locator('#baBox');
     if (await comparisonSlider.count()) {
       await comparisonSlider.focus();
+      const sliderBounds = await comparisonSlider.boundingBox();
+      if (sliderBounds) {
+        await page.mouse.move(
+          sliderBounds.x + sliderBounds.width / 2,
+          sliderBounds.y + sliderBounds.height / 2
+        );
+      }
       const beforeArrowScroll = await page.evaluate(() => window.scrollY);
       await page.keyboard.press('ArrowRight');
       const rightValue = Number(await comparisonSlider.getAttribute('aria-valuenow'));
@@ -191,9 +198,13 @@ async function checkPage(page, label, errors) {
       const homeValue = Number(await comparisonSlider.getAttribute('aria-valuenow'));
       await page.keyboard.press('End');
       const endValue = Number(await comparisonSlider.getAttribute('aria-valuenow'));
+      // Move the pointer away while keyboard focus remains. The keyboard-selected
+      // value must not be reset by the pointer-leave handler.
+      await page.mouse.move(viewport.width - 3, viewport.height - 3);
       await page.waitForFunction(() => {
-        const value = Number.parseFloat(document.querySelector('#baBox')?.style.getPropertyValue('--split') || '0');
-        return value >= 93.9;
+        const slider = document.querySelector('#baBox');
+        const value = Number.parseFloat(slider?.style.getPropertyValue('--split') || '0');
+        return value >= 93.9 && document.activeElement === slider;
       }, null, { timeout: 5000 });
       if (rightValue !== 70) failures.push(`${label}: comparison slider ArrowRight did not advance by one step`);
       if (rightValueText !== '70 percent comparison position') failures.push(`${label}: comparison slider does not announce its value to screen readers`);
