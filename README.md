@@ -1,102 +1,79 @@
-# Akosile
+# À𐌊Ọ𐌔Í𐌋Ẹ
 
-**Akosile** is a personal resale, inventory and cash-flow workspace built with vanilla HTML, CSS and JavaScript, Firebase Authentication and Cloud Firestore.
+### Your resale business, organised.
+
+À𐌊Ọ𐌔Í𐌋Ẹ is an inventory, profit and financial-management workspace built to help resellers and independent traders keep their operations organised. Track stock, evaluate deals, record sales and expenses, and understand how your business is performing from one workspace.
 
 ## Features
 
-- Google sign-in and a private workspace for each account
-- Inventory tracking, sales, expenses and deal-profit calculations
-- USD / NGN display with exchange-rate lookup
-- Monthly profit planning and CSV / JSON exports
-- Cloud sync with Firestore and local offline caching
-- Workspace appearance preferences: colour themes and font choices, synced to the signed-in account
-- Responsive layout for desktop and mobile screens
-- Theme-aware animated particle background with soft glow, constellation links, cursor parallax and click ripples
+### Financial overview
+- See your net profit, inventory value, average profit margin and completed sales revenue.
+- Track money in, expenses and net cash flow.
+- View cumulative profit over time.
+- Explore realised and expected profit by category.
 
-## Project structure
+### Inventory management
+- Add and organise inventory items with their costs and selling prices.
+- Track stock status and how long items have been held.
+- Search, filter and sort inventory by relevant details.
+- Split bulk purchases into individual items and allocate their costs.
+- Record completed sales and keep item-level profitability up to date.
+- Import inventory from CSV files.
 
-```text
-.
-├── index.html
-├── workspace.html
-├── particles.js
-├── particles.css
-├── reference-ui.css
-├── akosile-redesign.css
-├── firestore.rules
-├── README.md
-└── LICENSE
-```
+### Deal calculator
+- Estimate a deal's profitability before buying.
+- Apply marketplace fee presets or enter a custom fee.
+- Account for item cost, fees and shipping.
+- Calculate estimated net profit, profit margin and return on investment (ROI).
+- See the break-even selling price and maximum purchase price for a target margin.
+- Save a calculated deal directly to inventory.
 
-## Local development
+### Sales, supplies and expenses
+- Record completed sales and estimate net proceeds after fees.
+- Log packaging, shipping, storage and other business expenses.
+- Categorise and review recorded expenses.
+- Include recorded costs when assessing overall profitability.
 
-Serve the files over HTTP(S); Firebase Authentication does not work reliably from a `file://` URL.
+### Monthly profit planner
+- Set a monthly profit target.
+- Enter your typical profit per sale.
+- Calculate the sales and revenue needed to reach your target.
+- See the estimated daily sales pace and track progress.
 
-```bash
-python3 -m http.server 8000
-```
+### USD and NGN support
+- Switch the workspace display between US Dollars (USD) and Nigerian Naira (NGN).
+- Retrieve and save USD/NGN reference exchange rates.
+- View the rate source and rate information.
 
-Then open `http://localhost:8000`.
+Exchange rates are reference estimates, not guaranteed bank, payment-provider or official CBN transaction rates. Confirm the rate and fees that apply before making a transaction.
 
-## Firebase setup
+### Backups and data management
+- Export records as CSV.
+- Download a full JSON workspace backup.
+- Restore a workspace from a JSON backup.
+- Create and restore in-app recovery points.
 
-1. Create a Firebase project and register a Web app.
-2. Enable Google under **Authentication → Sign-in method**.
-3. Create a Cloud Firestore database.
-4. Add the deployed website hostname under **Authentication → Settings → Authorized domains**.
-5. Copy the Firebase Web app configuration into the configuration block near the top of the Firebase module in **both** `index.html` and `workspace.html`.
-6. Publish the rules in `firestore.rules` to **Firestore Database → Rules** (or deploy them with the Firebase CLI).
+### Personalised workspace
+- Choose from multiple workspace colour themes.
+- Select from 23 font families.
+- Preview typography and reset appearance preferences.
+- Sync appearance preferences with your signed-in account.
 
-The rules restrict each signed-in user to the document at `users/{their Firebase Auth UID}`. Do not replace them with open test-mode rules in a deployed app. The Firebase Web API key is a public project identifier; Firestore Security Rules and Authentication are what protect workspace data.
+### Account and device support
+- Sign in with Google.
+- Keep a private workspace associated with your account.
+- Sync workspace data through Firebase Cloud Firestore.
+- Use local offline caching where supported.
+- Work across desktop and mobile layouts.
 
-### Firebase CLI (optional)
+## Privacy and intended use
 
-After installing and logging into the Firebase CLI, from the project directory run:
+À𐌊Ọ𐌔Í𐌋Ẹ is currently intended for private personal use by its owner and friends. Each signed-in account has its own workspace. Users can export their records from the Backups & Export area; periodic backups are recommended.
 
-```bash
-firebase deploy --only firestore:rules
-```
+## Technology
 
-If you use this command, make sure your Firebase CLI project alias points to the same project ID configured in both HTML files.
+Built with vanilla HTML, CSS and JavaScript, with Firebase Authentication and Cloud Firestore for account access and cloud data storage. USD/NGN reference rates are provided through the Frankfurter API.
 
-## Backups
+---
 
-Use **Backups & Export** in the workspace to export CSV or a full JSON backup. The workspace also keeps a small number of in-app restore points, but those are not a substitute for downloading periodic backups.
-
-## Interface design
-
-The landing page uses a clean white layout, while the signed-in workspace uses a dark, near-black interface. Both pages share the Google Fonts, Fontshare and 1001 Fonts declarations in `akosile-redesign.css`; the workspace appearance panel retains its 23 selectable font families and saved preferences.
-
-## Personalisation
-
-Open **Appearance** in the workspace sidebar to choose a full-workspace colour theme and one of 23 web fonts. The selected palette tints the page background, panels, borders, navigation, buttons, charts, decorative effects and focus states; financial status colours remain distinct for clarity. Preferences are stored in the signed-in user's Firestore workspace document and are restored on their next sign-in. Typography includes eight 1001 Fonts families (Readex Pro, Moqarin, BlockBlueprint, Transcity, Runiga, Mileast, Qilka and Graen Metal, plus Dystopian Canticle), three Fontshare families (Satoshi, General Sans and Cabinet Grotesk), and eleven Google Fonts families. Moqarin, BlockBlueprint, Transcity, Runiga, Mileast, Qilka and Graen Metal are marked free for personal use only; Dystopian Canticle is listed under the SIL Open Font License. This project is intended for private personal use by the owner and friends. The 1001 Fonts files are requested from the provider rather than copied into this repository. Fontshare states its families are free for personal and commercial use under either its ITF Free Font License or the SIL Open Font License; Google Fonts families are open-licensed. Always re-check each font's licence before using the project in a commercial context.
-
-The workspace background uses a lightweight, framework-free adaptation inspired by [React Bits' Particles component](https://reactbits.dev/). It keeps the existing vanilla JavaScript architecture and does not add a React dependency. Particle colours follow the active workspace accent; the effect includes depth, twinkle, cursor parallax, connecting lines and click ripples, and respects reduced-motion settings.
-
-## Security notes
-
-- Never commit service-account keys, private credentials or Admin SDK secrets to this repository.
-- Keep Firestore rules owner-scoped; do not allow unauthenticated reads or writes.
-- Test with two separate accounts to verify that one account cannot read or overwrite another account's workspace.
-- Before deploying major schema changes, export a JSON backup and test the change with a non-production account.
-
-## License
-
-MIT
-
-## Browser QA
-
-A GitHub Actions workflow at `.github/workflows/site-smoke.yml` runs browser checks on desktop, tablet and mobile layouts. It checks horizontal overflow, the landing-page reveal, the full-screen slat layer, the reduced-motion path, the workspace layout, and uncaught browser exceptions. Screenshots and a JSON summary are uploaded as the `akosile-browser-smoke-results` workflow artifact.
-
-To run the same checks locally from the repository root:
-
-```bash
-npm init -y
-npm install --no-save playwright
-npx playwright install chromium
-node tests/site-smoke.mjs
-```
-
-For deeper visual review, share the public deployed URL or configure a Vercel Preview Deployment for a pull-request branch. Use a separate staging Firebase project and dummy records for authenticated end-to-end testing; never share a production password or commit service-account credentials.
-
-See [SECURITY.md](SECURITY.md) for Firestore rule publishing, App Check setup, API-key restrictions and hosting response headers.
+**Your business. Your numbers. Your workspace.**
