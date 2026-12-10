@@ -676,8 +676,8 @@ try {
   await reduced.screenshot({ path: 'artifacts/reduced-motion-landing.png', fullPage: true });
   await reduced.close();
 
-  // Check the real preview for pull requests and the public deployment after main merges.
-  // Wait for the unique CSS marker so we don't inspect a stale Vercel deployment.
+  // Run the responsive browser suite locally for pull requests. After a main merge,
+  // also test the public Vercel deployment and wait for content unique to this revision.
   const isMainPush = process.env.GITHUB_REF === 'refs/heads/main';
   // Vercel Preview Protection may require a deployment-specific bypass token.
   // Keep PR checks on the local production build; test the public domain after merge.
@@ -686,23 +686,39 @@ try {
 
   if (remoteUrl) {
     const base = remoteUrl.endsWith('/') ? remoteUrl : remoteUrl + '/';
-    const cssUrl = new URL(`luxury-refinement.css?qa=${Date.now()}`, base);
     let ready = false;
     for (let attempt = 0; attempt < 18; attempt++) {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 10000);
       try {
-        const controller = new AbortController();
-        const timeout = setTimeout(() => controller.abort(), 10000);
-        const response = await fetch(cssUrl, { cache: 'no-store', signal: controller.signal });
-        clearTimeout(timeout);
-        const stylesheet = response.ok ? await response.text() : '';
-        if (stylesheet.includes('-webkit-background-clip: border-box')) {
+        const stamp = Date.now();
+        const [cssResponse, landingResponse, workspaceResponse] = await Promise.all([
+          fetch(new URL(`luxury-refinement.css?qa=${stamp}`, base), { cache: 'no-store', signal: controller.signal }),
+          fetch(new URL(`index.html?qa=${stamp}`, base), { cache: 'no-store', signal: controller.signal }),
+          fetch(new URL(`workspace.html?qa=${stamp}`, base), { cache: 'no-store', signal: controller.signal })
+        ]);
+        const [stylesheet, landingHtml, workspaceHtml] = await Promise.all([
+          cssResponse.ok ? cssResponse.text() : '',
+          landingResponse.ok ? landingResponse.text() : '',
+          workspaceResponse.ok ? workspaceResponse.text() : ''
+        ]);
+        const currentCss = stylesheet.includes('-webkit-background-clip: border-box');
+        const currentLanding = landingHtml.includes('SAMPLE PROFIT') &&
+          landingHtml.includes('Live Demo') &&
+          landingHtml.includes('Example · 13.25% assumed fee');
+        const currentWorkspace = workspaceHtml.includes('not an official CBN fixing') &&
+          workspaceHtml.includes('Built-in fallback estimate');
+        if (currentCss && currentLanding && currentWorkspace) {
           ready = true;
           break;
         }
       } catch {}
+      finally {
+        clearTimeout(timeout);
+      }
       await new Promise(resolveWait => setTimeout(resolveWait, 10000));
     }
-    if (!ready) throw new Error(`The Vercel ${remoteKind} deployment did not serve the refreshed stylesheet within 3 minutes.`);
+    if (!ready) throw new Error(`The Vercel ${remoteKind} deployment did not serve the current landing, workspace and stylesheet markers within 3 minutes.`);
 
     for (const viewport of viewports) {
       const page = await browser.newPage({ viewport });
