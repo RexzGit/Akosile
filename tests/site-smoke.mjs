@@ -354,6 +354,27 @@ try {
         landingPreset?.sellUsd !== 60 || landingPreset?.fee !== 10) {
       failures.push(`${viewport.name} landing: In-Game Items preset did not store its expected values`);
     }
+    // Legal dialog: verify open, keyboard close, and backdrop close paths.
+    const legalDialog = page.locator('#legalModal');
+    await page.evaluate(() => openLegalModal('privacy'));
+    if (!(await legalDialog.evaluate(el => el.classList.contains('show')))) {
+      failures.push(`${viewport.name} landing: Privacy Policy dialog did not open`);
+    }
+    if (!(await page.locator('#legalContent').innerText()).includes('External services')) {
+      failures.push(`${viewport.name} landing: Privacy Policy content is missing`);
+    }
+    await page.keyboard.press('Escape');
+    if (await legalDialog.evaluate(el => el.classList.contains('show'))) {
+      failures.push(`${viewport.name} landing: Escape did not close the legal dialog`);
+    }
+    await page.evaluate(() => openLegalModal('terms'));
+    await page.evaluate(() => {
+      const backdrop = document.querySelector('#legalModal');
+      backdrop?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    });
+    if (await legalDialog.evaluate(el => el.classList.contains('show'))) {
+      failures.push(`${viewport.name} landing: clicking the legal backdrop did not close the dialog`);
+    }
     await page.screenshot({ path: `artifacts/${viewport.name}-landing.png`, fullPage: true });
 
     pageErrors.length = 0;
