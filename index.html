@@ -2255,7 +2255,11 @@ document.querySelectorAll('.modalback').forEach(m => {
   box.addEventListener('touchmove', e => {
     if (e.touches && e.touches[0]) updateFromClientX(e.touches[0].clientX);
   }, { passive: true });
-  box.addEventListener('mouseleave', () => setSplit(64));
+  // Keep keyboard adjustments stable when the pointer leaves the slider.
+  // Pointer-only exploration still eases back to the neutral comparison.
+  box.addEventListener('mouseleave', () => {
+    if (document.activeElement !== box) setSplit(64);
+  });
 
   box.addEventListener('keydown', e => {
     if (e.key === 'ArrowLeft') {
@@ -2396,8 +2400,9 @@ document.addEventListener('mousemove', e => {
 /* 6. ReactBits Category Orbit */
 (function initOrbit() {
   const stage = $('categories');
+  if (!stage) return;
   const items = stage.querySelectorAll('.orbit-item');
-  if (!stage || items.length < 2) return;
+  if (items.length < 2) return;
   // The current responsive presentation is a static category grid; don't run
   // an invisible animation loop while CSS intentionally lays items in flow.
   if (getComputedStyle(items[0]).position !== 'absolute') return;
