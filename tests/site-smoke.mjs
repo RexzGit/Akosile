@@ -59,6 +59,7 @@ const browser = await chromium.launch({
 
 const failures = [];
 const results = [];
+await import('node:fs/promises').then(({ mkdir }) => mkdir('artifacts', { recursive: true }));
 const viewports = [
   { name: 'desktop', width: 1440, height: 960 },
   { name: 'tablet', width: 768, height: 1024 },
