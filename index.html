@@ -1315,7 +1315,7 @@ body .toast{z-index:120}
       </div>
 
       <!-- Sliding Panel: Automatically moves smoothly with cursor -->
-      <div class="ba-container layer-z2" id="baBox" role="slider" tabindex="0" aria-label="Before and after À𐌊Ọ𐌔Í𐌋Ẹ comparison slider. Move cursor or use left and right arrow keys." aria-valuemin="5" aria-valuemax="95" aria-valuenow="64">
+      <div class="ba-container layer-z2" id="baBox" role="slider" tabindex="0" aria-label="Before and after À𐌊Ọ𐌔Í𐌋Ẹ comparison slider. Move cursor or use left and right arrow keys." aria-valuemin="6" aria-valuemax="94" aria-valuenow="64">
         <div class="ba-after">
           <span class="ba-tag">With À𐌊Ọ𐌔Í𐌋Ẹ · Live Numbers</span>
           <div class="previewgrid">
@@ -2252,8 +2252,19 @@ document.querySelectorAll('.modalback').forEach(m => {
   box.addEventListener('mouseleave', () => setSplit(64));
 
   box.addEventListener('keydown', e => {
-    if (e.key === 'ArrowLeft') setSplit(targetSplit - 6);
-    if (e.key === 'ArrowRight') setSplit(targetSplit + 6);
+    if (e.key === 'ArrowLeft') {
+      e.preventDefault();
+      setSplit(targetSplit - 6);
+    } else if (e.key === 'ArrowRight') {
+      e.preventDefault();
+      setSplit(targetSplit + 6);
+    } else if (e.key === 'Home') {
+      e.preventDefault();
+      setSplit(6);
+    } else if (e.key === 'End') {
+      e.preventDefault();
+      setSplit(94);
+    }
   });
 
   let splitRaf = null;
