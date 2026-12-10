@@ -106,6 +106,10 @@ async function checkPage(page, label, errors) {
         const title = document.querySelector('#how-it-works h2');
         return title ? getComputedStyle(title).color : null;
       })(),
+      footerTextColor: (() => {
+        const footer = document.querySelector('footer');
+        return footer ? getComputedStyle(footer).color : null;
+      })(),
       featureGridTracks: (() => {
         const grid = document.querySelector('.bento-grid');
         return grid ? getComputedStyle(grid).gridTemplateColumns.trim().split(/\s+/).length : 0;
@@ -204,6 +208,7 @@ async function checkPage(page, label, errors) {
     if (layout.marqueeAnimationDuration !== '44s') failures.push(`${label}: marketplace strip animation is not active (${layout.marqueeAnimationDuration})`);
     if (layout.featureVisualBackground !== 'rgb(18, 18, 18)') failures.push(`${label}: feature illustration tiles are not dark (${layout.featureVisualBackground})`);
     if (layout.featureSectionHeadingColor !== 'rgb(255, 255, 255)') failures.push(`${label}: feature section heading is not white (${layout.featureSectionHeadingColor})`);
+    if (layout.footerTextColor !== 'rgb(142, 142, 147)') failures.push(`${label}: footer text contrast colour is incorrect (${layout.footerTextColor})`);
     const expectedTracks = layout.viewportWidth > 1080 ? 3 : layout.viewportWidth > 560 ? 2 : 1;
     if (layout.featureGridTracks !== expectedTracks) failures.push(`${label}: feature grid has ${layout.featureGridTracks} columns; expected ${expectedTracks}`);
     if (layout.orbitItemPosition !== 'relative') failures.push(`${label}: resale niches are not using the responsive chip-grid layout (${layout.orbitItemPosition})`);
