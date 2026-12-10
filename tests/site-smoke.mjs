@@ -185,8 +185,10 @@ async function checkPage(page, label, errors) {
       await comparisonSlider.focus();
       const sliderBounds = await comparisonSlider.boundingBox();
       if (sliderBounds) {
+        // Position the pointer at the slider's initial 64% split so the
+        // following ArrowRight assertion has a deterministic starting value.
         await page.mouse.move(
-          sliderBounds.x + sliderBounds.width / 2,
+          sliderBounds.x + sliderBounds.width * 0.64,
           sliderBounds.y + sliderBounds.height / 2
         );
       }
