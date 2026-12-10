@@ -2345,7 +2345,7 @@ async function fetchLiveNgnRate({ silent = true } = {}) {
     state.liveFrankfurterRate = rate;
     state.ngnRate = rate;
     state.rateStatus = 'live';
-    state.rateDate = dateStr || new Date().toISOString().slice(0, 10);
+    state.rateDate = dateStr || '';
 
     if (state.currency === 'NGN' && prevRate > 0 && Math.abs(prevRate - rate) > 0.001) {
       const ratio = rate / prevRate;
@@ -2362,7 +2362,12 @@ async function fetchLiveNgnRate({ silent = true } = {}) {
   } catch {
     state.rateStatus = 'offline';
     syncCurrencyLabels();
-    if (!silent) toast('Offline — using the saved reference rate. Refresh when connected.');
+    if (!silent) {
+      const source = state.rateDate
+        ? `the last fetched Frankfurter reference rate (${state.rateDate})`
+        : 'the built-in fallback estimate';
+      toast(`Offline — using ${source}. Refresh when connected.`);
+    }
   } finally {
     if (syncBtn) {
       syncBtn.disabled = false;
@@ -2516,7 +2521,21 @@ function syncCurrencyLabels() {
 
   $('btnCurrUSD').classList.toggle('active', !isNgn);
   $('btnCurrNGN').classList.toggle('active', isNgn);
-  $('navRateText').textContent = `$1 = ₦${rateRounded}`;
+  const hasDatedReference = Boolean(state.rateDate);
+  const isUncachedFallback = state.rateStatus === 'offline' && !hasDatedReference;
+  $('navRateText').textContent = `$1 ${isUncachedFallback ? '≈' : '='} ₦${rateRounded}`;
+  const ratePill = $('ratePillBtn');
+  const rateDescription = state.rateStatus === 'live'
+    ? `Latest Frankfurter blended reference rate${hasDatedReference ? ' · observation date ' + state.rateDate : ''}`
+    : state.rateStatus === 'custom'
+      ? `Custom conversion rate active${hasDatedReference ? ' · last Frankfurter observation ' + state.rateDate : ''}`
+      : state.rateStatus === 'offline'
+        ? hasDatedReference
+          ? `Saved Frankfurter reference rate · last observation ${state.rateDate} · offline`
+          : 'Built-in fallback estimate · no dated Frankfurter reference rate is available offline'
+        : 'Loading the latest Frankfurter reference rate';
+  ratePill.title = rateDescription + '. Open to view or change the conversion rate.';
+  ratePill.setAttribute('aria-label', rateDescription + `. One US dollar ${isUncachedFallback ? 'is approximately' : 'equals'} ${rateStr} Nigerian naira. Open conversion-rate settings.`);
   $('inlineSwitchTarget').textContent = isNgn ? 'USD ($)' : 'NGN (₦)';
   $('quickAddCurrTag').textContent = state.currency;
   $('chartCurrLabel').textContent = state.currency;
@@ -2526,31 +2545,44 @@ function syncCurrencyLabels() {
     ? 'Type e.g. "Jordan 4 Bred, cost 190000, ask 290000, Sneakers" and press Enter'
     : 'Type e.g. "Jordan 4 Bred, cost 140, ask 215, Sneakers" and press Enter';
 
-  // Update Frankfurter status indicators across Nav, Modal, and Refero Onboarding Rail
+  // Update Frankfurter status indicators across Nav, Modal, and Refero Onboarding Rail.
   const dot = $('navLiveDot');
+  const referenceValue = state.liveFrankfurterRate.toLocaleString('en-NG', { maximumFractionDigits: 2 });
   if (state.rateStatus === 'live') {
     dot.className = 'live-dot';
     $('fxSourceTitle').textContent = `Frankfurter reference rate: $1 = ₦${rateStr}`;
-    $('fxSourceMeta').textContent = `Latest blended Frankfurter reference rate · api.frankfurter.dev${state.rateDate ? ' · Date: ' + state.rateDate : ''}`;
+    $('fxSourceMeta').textContent = `Latest blended Frankfurter reference rate · api.frankfurter.dev${hasDatedReference ? ' · Observation date: ' + state.rateDate : ''}`;
     $('refFxLabel').textContent = `Frankfurter reference: $1 = ₦${rateRounded}`;
   } else if (state.rateStatus === 'custom') {
     dot.className = 'live-dot';
-    $('fxSourceTitle').textContent = `Custom Rate Active: $1 = ₦${rateStr}`;
-    $('fxSourceMeta').textContent = `Last Frankfurter reference rate: ₦${state.liveFrankfurterRate.toLocaleString('en-NG', { maximumFractionDigits: 2 })}`;
+    $('fxSourceTitle').textContent = `Custom rate active: $1 = ₦${rateStr}`;
+    $('fxSourceMeta').textContent = hasDatedReference
+      ? `Last Frankfurter reference rate: ₦${referenceValue} · Observation date: ${state.rateDate}`
+      : 'No dated Frankfurter reference rate has been fetched in this session.';
     $('refFxLabel').textContent = `Custom FX: $1 = ₦${rateRounded}`;
   } else if (state.rateStatus === 'offline') {
     dot.className = 'live-dot offline';
-    $('fxSourceTitle').textContent = `Cached Rate: $1 = ₦${rateStr}`;
-    $('fxSourceMeta').textContent = 'Offline mode — using the saved reference rate. Refresh when connected.';
-    $('refFxLabel').textContent = `Cached FX: $1 = ₦${rateRounded}`;
+    $('fxSourceTitle').textContent = hasDatedReference
+      ? `Cached Frankfurter reference rate: $1 = ₦${rateStr}`
+      : `Built-in fallback estimate: $1 ≈ ₦${rateStr}`;
+    $('fxSourceMeta').textContent = hasDatedReference
+      ? `Offline mode · last Frankfurter observation: ${state.rateDate}. Refresh when connected.`
+      : 'No Frankfurter reference rate could be retrieved. This is the built-in fallback estimate, not a current quote.';
+    $('refFxLabel').textContent = hasDatedReference
+      ? `Cached reference: $1 = ₦${rateRounded}`
+      : `Fallback estimate: $1 ≈ ₦${rateRounded}`;
   } else {
     dot.className = 'live-dot loading';
     $('fxSourceTitle').textContent = `Loading latest Frankfurter reference rate… ($1 = ₦${rateStr})`;
-    $('fxSourceMeta').textContent = 'Connecting to api.frankfurter.dev…';
-    $('refFxLabel').textContent = `Syncing FX: $1 = ₦${rateRounded}`;
+    $('fxSourceMeta').textContent = hasDatedReference
+      ? `Last saved observation: ${state.rateDate} · checking for a newer reference rate.`
+      : 'No dated reference rate is available yet. Connecting to api.frankfurter.dev…';
+    $('refFxLabel').textContent = `Loading reference rate: $1 = ₦${rateRounded}`;
   }
 
-  $('applyLiveChip').textContent = `Latest Frankfurter reference (₦${state.liveFrankfurterRate.toLocaleString('en-NG', { maximumFractionDigits: 2 })})`;
+  $('applyLiveChip').textContent = hasDatedReference || state.rateStatus === 'live'
+    ? `Latest Frankfurter reference (₦${referenceValue})`
+    : `Built-in fallback estimate (₦${referenceValue})`;
 
   document.querySelectorAll('.active-sym').forEach(el => { el.textContent = sym; });
   document.querySelectorAll('.active-curr-label').forEach(el => {
