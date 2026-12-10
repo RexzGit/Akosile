@@ -165,6 +165,21 @@ async function checkPage(page, label, errors) {
       }
       await page.mouse.move(0, 0);
     }
+    const comparisonSlider = page.locator('#baBox');
+    if (await comparisonSlider.count()) {
+      await comparisonSlider.focus();
+      const beforeArrowScroll = await page.evaluate(() => window.scrollY);
+      await page.keyboard.press('ArrowRight');
+      const rightValue = Number(await comparisonSlider.getAttribute('aria-valuenow'));
+      const afterArrowScroll = await page.evaluate(() => window.scrollY);
+      await page.keyboard.press('Home');
+      const homeValue = Number(await comparisonSlider.getAttribute('aria-valuenow'));
+      await page.keyboard.press('End');
+      const endValue = Number(await comparisonSlider.getAttribute('aria-valuenow'));
+      if (rightValue !== 70) failures.push(`${label}: comparison slider ArrowRight did not advance by one step`);
+      if (homeValue !== 6 || endValue !== 94) failures.push(`${label}: comparison slider Home/End boundaries are incorrect`);
+      if (afterArrowScroll !== beforeArrowScroll) failures.push(`${label}: comparison slider arrow key scrolled the page`);
+    }
     if (!layout.headingText) failures.push(`${label}: landing hero heading is missing`);
     if (layout.landingBackground !== 'rgb(10, 10, 10)') failures.push(`${label}: landing page is not using the dark commerce background (${layout.landingBackground})`);
     if (layout.heroHeadingColor !== 'rgb(255, 255, 255)') failures.push(`${label}: landing hero heading is not high-contrast white (${layout.heroHeadingColor})`);
