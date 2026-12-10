@@ -159,6 +159,45 @@ try {
   results.push({ label: 'reduced-motion landing', ...reducedState, pageErrors: reducedErrors });
   await reduced.screenshot({ path: 'artifacts/reduced-motion-landing.png', fullPage: true });
   await reduced.close();
+
+  // After a main-branch merge, verify the real Vercel deployment too.
+  // Wait for the unique CSS marker so we don't inspect the previous deployment.
+  const liveUrl = process.env.AKOSILE_LIVE_SITE_URL;
+  if (liveUrl && process.env.GITHUB_REF === 'refs/heads/main') {
+    const base = liveUrl.endsWith('/') ? liveUrl : liveUrl + '/';
+    const cssUrl = new URL(`luxury-refinement.css?qa=${Date.now()}`, base);
+    let ready = false;
+    for (let attempt = 0; attempt < 18; attempt++) {
+      try {
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), 10000);
+        const response = await fetch(cssUrl, { cache: 'no-store', signal: controller.signal });
+        clearTimeout(timeout);
+        const stylesheet = response.ok ? await response.text() : '';
+        if (stylesheet.includes('-webkit-background-clip: border-box')) {
+          ready = true;
+          break;
+        }
+      } catch {}
+      await new Promise(resolveWait => setTimeout(resolveWait, 10000));
+    }
+    if (!ready) throw new Error('The live Vercel deployment did not serve the refreshed stylesheet within 3 minutes.');
+
+    for (const viewport of viewports) {
+      const page = await browser.newPage({ viewport });
+      const errors = [];
+      page.on('pageerror', error => errors.push(error.message));
+      await page.goto(base, { waitUntil: 'domcontentloaded', timeout: 45000 });
+      await checkPage(page, `live ${viewport.name} landing`, errors);
+      await page.screenshot({ path: `artifacts/live-${viewport.name}-landing.png`, fullPage: true });
+
+      errors.length = 0;
+      await page.goto(new URL('workspace.html', base).toString(), { waitUntil: 'domcontentloaded', timeout: 45000 });
+      await checkPage(page, `live ${viewport.name} workspace`, errors);
+      await page.screenshot({ path: `artifacts/live-${viewport.name}-workspace.png`, fullPage: true });
+      await page.close();
+    }
+  }
 } finally {
   await browser.close();
   await new Promise(resolveClose => server.close(resolveClose));
