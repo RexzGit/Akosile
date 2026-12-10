@@ -999,3 +999,21 @@ body.landing-page .hero h1 .animated-gradient-text {
   -webkit-text-fill-color: #777d6c !important;
   text-shadow: none !important;
 }
+
+
+/* The legacy #top selector in reference-ui.css is ID-specific; outrank it explicitly. */
+body.landing-page #top .animated-gradient-text {
+  padding: 0 !important;
+  margin: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  background-clip: border-box !important;
+  -webkit-background-clip: border-box !important;
+  color: #777d6c !important;
+  -webkit-text-fill-color: #777d6c !important;
+  text-shadow: none !important;
+}
