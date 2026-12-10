@@ -16,6 +16,8 @@ permissions:
 jobs:
   responsive-browser-smoke:
     runs-on: ubuntu-latest
+    env:
+      AKOSILE_LIVE_SITE_URL: https://akosile-seven.vercel.app
     timeout-minutes: 15
     steps:
       - name: Check out repository
