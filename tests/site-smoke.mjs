@@ -202,7 +202,8 @@ async function checkPage(page, label, errors) {
       const endPosition = await comparisonSlider.evaluate(el => el.style.getPropertyValue('--split'));
       // Move the pointer away while keyboard focus remains. The keyboard-selected
       // value must not be reset by the pointer-leave handler.
-      await page.mouse.move(viewport.width - 3, viewport.height - 3);
+      const pointerExit = page.viewportSize() || { width: 390, height: 844 };
+      await page.mouse.move(pointerExit.width - 3, pointerExit.height - 3);
       const finalSliderState = await comparisonSlider.evaluate(el => ({
         focused: document.activeElement === el,
         value: el.getAttribute('aria-valuenow'),
