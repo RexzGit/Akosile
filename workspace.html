@@ -2421,6 +2421,10 @@ function formatRawCurrency(amount, currCode = state.currency, includeSign = fals
 /* 6. ReactBits Smooth Number Ticker */
 function animateMetricValue(el, targetUsd, includeSign = false) {
   if (!el) return;
+  if (el._metricAnimationFrame) {
+    cancelAnimationFrame(el._metricAnimationFrame);
+    el._metricAnimationFrame = 0;
+  }
   const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (prefersReduced) {
     el.textContent = formatMoneyFromUSD(targetUsd, includeSign);
@@ -2440,10 +2444,13 @@ function animateMetricValue(el, targetUsd, includeSign = false) {
     const eased = 1 - Math.pow(1 - t, 3);
     const current = startDisplay + (endDisplay - startDisplay) * eased;
     el.textContent = formatRawCurrency(current, state.currency, includeSign);
-    if (t < 1) requestAnimationFrame(step);
-    else el.textContent = formatRawCurrency(endDisplay, state.currency, includeSign);
+    if (t < 1) el._metricAnimationFrame = requestAnimationFrame(step);
+    else {
+      el.textContent = formatRawCurrency(endDisplay, state.currency, includeSign);
+      el._metricAnimationFrame = 0;
+    }
   }
-  requestAnimationFrame(step);
+  el._metricAnimationFrame = requestAnimationFrame(step);
 }
 
 function setCurrency(newCurr) {
