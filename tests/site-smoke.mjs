@@ -292,17 +292,27 @@ try {
     await checkPage(page, `${viewport.name} workspace`, pageErrors);
     const workspacePreset = await page.evaluate(() => {
       loadOrbitPreset('Rare Game Cosmetic', 'In-Game Items', 35, 60, 10);
+      calculateDeal();
+      const readAmount = selector => Number((document.querySelector(selector)?.textContent || '').replace(/[^0-9.-]/g, ''));
       return {
         name: document.querySelector('#dealName')?.value,
         category: document.querySelector('#dealCategory')?.value,
         cost: Number(document.querySelector('#dealCost')?.value),
         sell: Number(document.querySelector('#dealSell')?.value),
-        fee: Number(document.querySelector('#dealFee')?.value)
+        fee: Number(document.querySelector('#dealFee')?.value),
+        shipping: Number(document.querySelector('#dealOther')?.value),
+        profit: readAmount('#dealProfit'),
+        margin: Number.parseFloat(document.querySelector('#dealMargin')?.textContent || 'NaN'),
+        roi: Number.parseFloat(document.querySelector('#dealROI')?.textContent || 'NaN')
       };
     });
     if (workspacePreset.name !== 'Rare Game Cosmetic' || workspacePreset.category !== 'In-Game Items' ||
         workspacePreset.cost !== 35 || workspacePreset.sell !== 60 || workspacePreset.fee !== 10) {
       failures.push(`${viewport.name} workspace: In-Game Items preset did not populate the calculator correctly`);
+    }
+    if (workspacePreset.shipping !== 4 || workspacePreset.profit !== 15 ||
+        workspacePreset.margin !== 25 || workspacePreset.roi !== 38.5) {
+      failures.push(`${viewport.name} workspace: sample deal calculation is incorrect (profit=${workspacePreset.profit}, margin=${workspacePreset.margin}, ROI=${workspacePreset.roi})`);
     }
     await page.screenshot({ path: `artifacts/${viewport.name}-workspace.png`, fullPage: true });
     await page.close();
