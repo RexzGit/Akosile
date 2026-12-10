@@ -1472,3 +1472,63 @@ body.landing-page ::selection {
     transition: none !important;
   }
 }
+
+
+/* Workspace polish: align control geometry with the landing page, preserve user palettes. */
+body.workspace-page nav {
+  border-bottom-color: rgba(255,255,255,.085) !important;
+}
+body.workspace-page .sidebar,
+body.workspace-page .workspace {
+  border-radius: 15px !important;
+}
+body.workspace-page .stat,
+body.workspace-page .spotlight-card,
+body.workspace-page .bento-card,
+body.workspace-page .panel,
+body.workspace-page .card,
+body.workspace-page .chartbox,
+body.workspace-page .chart-wrap,
+body.workspace-page .chart-card {
+  border-radius: 13px !important;
+}
+body.workspace-page .btn {
+  min-height: 38px !important;
+  padding: 9px 15px !important;
+  border-radius: 999px !important;
+}
+body.workspace-page .btn.small {
+  min-height: 33px !important;
+  padding: 7px 12px !important;
+}
+body.workspace-page .curr-control,
+body.workspace-page .rate-pill,
+body.workspace-page .user-chip,
+body.workspace-page .sync-pill {
+  border-radius: 999px !important;
+}
+body.workspace-page input,
+body.workspace-page select,
+body.workspace-page textarea,
+body.workspace-page .glide-select__trigger {
+  border-radius: 9px !important;
+}
+body.workspace-page .table-wrap,
+body.workspace-page .table-container,
+body.workspace-page .tablewrap {
+  border-radius: 12px !important;
+}
+body.workspace-page .floating-dock {
+  border: 1px solid rgba(255,255,255,.12) !important;
+  border-radius: 999px !important;
+  box-shadow: 0 18px 55px rgba(0,0,0,.42), inset 0 1px 0 rgba(255,255,255,.045) !important;
+}
+body.workspace-page :focus-visible {
+  outline-offset: 3px !important;
+}
+@media (hover:hover) and (prefers-reduced-motion: no-preference) {
+  body.workspace-page .card:hover,
+  body.workspace-page .panel:hover {
+    transform: translateY(-2px) !important;
+  }
+}
