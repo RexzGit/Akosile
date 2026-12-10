@@ -198,17 +198,21 @@ async function checkPage(page, label, errors) {
       const homeValue = Number(await comparisonSlider.getAttribute('aria-valuenow'));
       await page.keyboard.press('End');
       const endValue = Number(await comparisonSlider.getAttribute('aria-valuenow'));
+      const endPosition = await comparisonSlider.evaluate(el => el.style.getPropertyValue('--split'));
       // Move the pointer away while keyboard focus remains. The keyboard-selected
       // value must not be reset by the pointer-leave handler.
       await page.mouse.move(viewport.width - 3, viewport.height - 3);
-      await page.waitForFunction(() => {
-        const slider = document.querySelector('#baBox');
-        const value = Number.parseFloat(slider?.style.getPropertyValue('--split') || '0');
-        return value >= 93.9 && document.activeElement === slider;
-      }, null, { timeout: 5000 });
+      const finalSliderState = await comparisonSlider.evaluate(el => ({
+        focused: document.activeElement === el,
+        value: el.getAttribute('aria-valuenow'),
+        position: el.style.getPropertyValue('--split')
+      }));
       if (rightValue !== 70) failures.push(`${label}: comparison slider ArrowRight did not advance by one step`);
       if (rightValueText !== '70 percent comparison position') failures.push(`${label}: comparison slider does not announce its value to screen readers`);
       if (homeValue !== 6 || endValue !== 94) failures.push(`${label}: comparison slider Home/End boundaries are incorrect`);
+      if (endPosition !== '94.00%' || !finalSliderState.focused || finalSliderState.value !== '94' || finalSliderState.position !== '94.00%') {
+        failures.push(`${label}: comparison slider reset while keyboard-focused pointer left (end=${endPosition}, final=${JSON.stringify(finalSliderState)})`);
+      }
       if (afterArrowScroll !== beforeArrowScroll) failures.push(`${label}: comparison slider arrow key scrolled the page`);
     }
     if (!layout.headingText) failures.push(`${label}: landing hero heading is missing`);
