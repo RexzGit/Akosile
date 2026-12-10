@@ -222,7 +222,7 @@ async function checkPage(page, label, errors) {
         await new Promise(resolveWait => setTimeout(resolveWait, 450));
         const missingTargets = visibleTargets
           .filter(element => !element.classList.contains('is-visible'))
-          .map(element => element.tagName.toLowerCase() + (element.className ? '.' + String(element.className).trim().split(/\\s+/).join('.') : ''));
+          .map(element => element.tagName.toLowerCase() + (element.className ? '.' + String(element.className).trim().split(/\s+/).join('.') : ''));
         return {
           total: visibleTargets.length,
           revealed: visibleTargets.length - missingTargets.length,
