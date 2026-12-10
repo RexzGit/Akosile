@@ -110,6 +110,10 @@ async function checkPage(page, label, errors) {
         const grid = document.querySelector('.bento-grid');
         return grid ? getComputedStyle(grid).gridTemplateColumns.trim().split(/\s+/).length : 0;
       })(),
+      orbitItemPosition: (() => {
+        const item = document.querySelector('#categories .orbit-item');
+        return item ? getComputedStyle(item).position : null;
+      })(),
       cookieBounds: (() => {
         const banner = document.querySelector('.cookie-banner.show');
         if (!banner) return null;
@@ -197,6 +201,7 @@ async function checkPage(page, label, errors) {
     if (layout.featureSectionHeadingColor !== 'rgb(255, 255, 255)') failures.push(`${label}: feature section heading is not white (${layout.featureSectionHeadingColor})`);
     const expectedTracks = layout.viewportWidth > 1080 ? 3 : layout.viewportWidth > 560 ? 2 : 1;
     if (layout.featureGridTracks !== expectedTracks) failures.push(`${label}: feature grid has ${layout.featureGridTracks} columns; expected ${expectedTracks}`);
+    if (layout.orbitItemPosition !== 'relative') failures.push(`${label}: resale niches are not using the responsive chip-grid layout (${layout.orbitItemPosition})`);
     if (layout.cookieBounds && (layout.cookieBounds.left < -1 || layout.cookieBounds.right > layout.viewportWidth + 1 || layout.cookieBounds.top < -1 || layout.cookieBounds.bottom > layout.viewportHeight + 1)) {
       failures.push(`${label}: cookie banner extends outside the viewport`);
     }
