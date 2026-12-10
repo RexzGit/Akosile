@@ -1533,3 +1533,26 @@ body.workspace-page :focus-visible {
     transform: translateY(-2px) !important;
   }
 }
+
+
+/* Override the legacy ID-scoped hero rules in reference-ui.css without changing them site-wide. */
+body.landing-page #top h1 {
+  color: #fff !important;
+}
+body.landing-page #top .heroactions .btn.primary {
+  color: #090b07 !important;
+  background: #c8f560 !important;
+  border-color: #c8f560 !important;
+  box-shadow: 0 8px 26px rgba(200,245,96,.13), inset 0 1px 0 rgba(255,255,255,.24) !important;
+}
+body.landing-page #top .heroactions .btn.primary:hover {
+  color: #090b07 !important;
+  background: #d5ff78 !important;
+  border-color: #d5ff78 !important;
+  box-shadow: 0 12px 34px rgba(200,245,96,.22) !important;
+}
+body.landing-page #top .heroactions .btn:not(.primary) {
+  color: #d5d5d8 !important;
+  background: rgba(255,255,255,.045) !important;
+  border-color: rgba(255,255,255,.1) !important;
+}
