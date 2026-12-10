@@ -96,6 +96,7 @@ async function checkPage(page, label, errors) {
       bodyWidth: document.body.scrollWidth,
       landingBackground: getComputedStyle(document.body).backgroundColor,
       browserThemeColor: document.querySelector('meta[name="theme-color"]')?.content ?? null,
+      ratePillLabel: document.querySelector('#ratePillBtn')?.getAttribute('aria-label') || '',
       landingNavLinks: document.querySelectorAll('body.landing-page nav .navlinks a').length,
       nichePrompt: document.querySelector('#categories .orbit-center p')?.textContent?.trim() || '',
       nicheDescriptions: [...document.querySelectorAll('#categories .orbit-item span')].map(el => el.textContent.trim()),
@@ -297,6 +298,10 @@ async function checkPage(page, label, errors) {
     if (layout.browserThemeColor !== '#0a0a0a') failures.push(`${label}: browser toolbar theme colour is not matte black (${layout.browserThemeColor})`);
     if (layout.viewportWidth <= 560 && (layout.landingNavLinks !== 3 || layout.landingNavLinksDisplay === 'none')) {
       failures.push(`${label}: landing section navigation is hidden or incomplete on mobile (${layout.landingNavLinks}, ${layout.landingNavLinksDisplay})`);
+    }
+    if (label.endsWith('landing') &&
+        (!layout.ratePillLabel.includes('Frankfurter') || !layout.ratePillLabel.includes('reference rate') || !layout.ratePillLabel.includes('One US dollar equals'))) {
+      failures.push(`${label}: FX rate control is missing a descriptive accessible name`);
     }
     if (layout.heroHeadingColor !== 'rgb(255, 255, 255)') failures.push(`${label}: landing hero heading is not high-contrast white (${layout.heroHeadingColor})`);
     if (layout.primaryActionBackground !== 'rgb(200, 245, 96)') failures.push(`${label}: lime primary action styling is missing (${layout.primaryActionBackground})`);
