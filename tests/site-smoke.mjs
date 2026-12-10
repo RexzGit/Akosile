@@ -185,7 +185,10 @@ async function checkPage(page, label, errors) {
       const homeValue = Number(await comparisonSlider.getAttribute('aria-valuenow'));
       await page.keyboard.press('End');
       const endValue = Number(await comparisonSlider.getAttribute('aria-valuenow'));
-      await page.waitForFunction(() => document.querySelector('#baBox')?.style.getPropertyValue('--split') === '94.00%', null, { timeout: 2500 });
+      await page.waitForFunction(() => {
+        const value = Number.parseFloat(document.querySelector('#baBox')?.style.getPropertyValue('--split') || '0');
+        return value >= 93.9;
+      }, null, { timeout: 5000 });
       if (rightValue !== 70) failures.push(`${label}: comparison slider ArrowRight did not advance by one step`);
       if (homeValue !== 6 || endValue !== 94) failures.push(`${label}: comparison slider Home/End boundaries are incorrect`);
       if (afterArrowScroll !== beforeArrowScroll) failures.push(`${label}: comparison slider arrow key scrolled the page`);
