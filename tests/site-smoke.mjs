@@ -125,6 +125,17 @@ async function checkPage(page, label, errors) {
     failures.push(`${label}: horizontal overflow (viewport=${layout.viewportWidth}, document=${layout.documentWidth}, body=${layout.bodyWidth})`);
   }
   if (label.endsWith('landing')) {
+    const orbitFirst = page.locator('#categories .orbit-item').first();
+    if (await orbitFirst.count()) {
+      await page.locator('#categories').hover({ position: { x: 8, y: 8 } });
+      const orbitTransformBeforeHover = await orbitFirst.evaluate(el => getComputedStyle(el).transform);
+      await orbitFirst.hover();
+      const orbitTransformAfterHover = await orbitFirst.evaluate(el => getComputedStyle(el).transform);
+      if (orbitTransformBeforeHover !== orbitTransformAfterHover) {
+        failures.push(`${label}: orbit item jumps from its animated position on hover`);
+      }
+      await page.mouse.move(0, 0);
+    }
     if (!layout.headingText) failures.push(`${label}: landing hero heading is missing`);
     if (layout.landingBackground !== 'rgb(10, 10, 10)') failures.push(`${label}: landing page is not using the dark commerce background (${layout.landingBackground})`);
     if (layout.heroHeadingColor !== 'rgb(255, 255, 255)') failures.push(`${label}: landing hero heading is not high-contrast white (${layout.heroHeadingColor})`);
