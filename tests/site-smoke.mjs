@@ -82,7 +82,21 @@ async function checkPage(page, label, errors) {
       headingText: heading?.innerText?.trim() || '',
       slatsPosition: slats ? getComputedStyle(slats).position : null,
       slatsZ: slats ? Number(getComputedStyle(slats).zIndex) : null,
+      slatsCanvas: !!slats?.querySelector('canvas'),
+      slatsFallback: !!slats?.classList.contains('hero-slats--fallback'),
+      mainContentBackground: document.querySelector('#mainContent') ? getComputedStyle(document.querySelector('#mainContent')).backgroundColor : null,
       shellZ: shell ? Number(getComputedStyle(shell).zIndex) : null,
+      emphasisStyle: (() => {
+        const span = document.querySelector('#top h1 .animated-gradient-text');
+        if (!span) return null;
+        const style = getComputedStyle(span);
+        return {
+          backgroundImage: style.backgroundImage,
+          backgroundColor: style.backgroundColor,
+          backgroundClip: style.backgroundClip,
+          webkitTextFillColor: style.webkitTextFillColor
+        };
+      })(),
       revealReady: document.documentElement.classList.contains('lux-reveal-ready'),
       heroRevealed: !!reveal?.classList.contains('is-visible'),
       workspaceGrid: app ? getComputedStyle(app).gridTemplateColumns : null,
@@ -97,6 +111,9 @@ async function checkPage(page, label, errors) {
     if (!layout.headingText) failures.push(`${label}: landing hero heading is missing`);
     if (layout.slatsPosition !== 'fixed') failures.push(`${label}: slats are not fixed to the viewport`);
     if (!(layout.shellZ > layout.slatsZ)) failures.push(`${label}: slat layer does not sit below page content`);
+    if (!layout.slatsCanvas && !layout.slatsFallback) failures.push(`${label}: slat canvas has neither WebGL nor CSS fallback`);
+    if (layout.mainContentBackground !== 'rgba(0, 0, 0, 0)') failures.push(`${label}: landing content background is covering the slat layer (${layout.mainContentBackground})`);
+    if (!layout.emphasisStyle || layout.emphasisStyle.backgroundImage !== 'none' || layout.emphasisStyle.backgroundClip !== 'border-box') failures.push(`${label}: emphasized hero text still has gradient clipping/background styling`);
     if (!layout.revealReady || !layout.heroRevealed) failures.push(`${label}: hero fade-up did not become visible`);
   } else {
     if (!layout.workspaceGrid) failures.push(`${label}: workspace app layout is missing`);
