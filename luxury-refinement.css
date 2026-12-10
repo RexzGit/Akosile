@@ -1764,7 +1764,7 @@ body.landing-page #heroCard .ba-divider {
 
 /* Keep the mobile consent notice compact enough to leave the live ledger visible. */
 @media (max-width: 560px) {
-  body.landing-page .cookie-banner {
+  body.landing-page .cookie-banner.show {
     display: grid !important;
     grid-template-columns: minmax(0,1fr) !important;
     gap: 6px !important;
