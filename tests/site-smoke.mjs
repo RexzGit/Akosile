@@ -77,6 +77,7 @@ async function checkPage(page, label, errors) {
     const fontSelect = document.querySelector('#workspaceFontSelect');
     return {
       viewportWidth: window.innerWidth,
+      viewportHeight: window.innerHeight,
       documentWidth: document.documentElement.scrollWidth,
       bodyWidth: document.body.scrollWidth,
       landingBackground: getComputedStyle(document.body).backgroundColor,
@@ -142,7 +143,7 @@ async function checkPage(page, label, errors) {
     if (layout.primaryActionBackground !== 'rgb(200, 245, 96)') failures.push(`${label}: lime primary action styling is missing (${layout.primaryActionBackground})`);
     const expectedTracks = layout.viewportWidth > 1080 ? 3 : layout.viewportWidth > 560 ? 2 : 1;
     if (layout.featureGridTracks !== expectedTracks) failures.push(`${label}: feature grid has ${layout.featureGridTracks} columns; expected ${expectedTracks}`);
-    if (layout.cookieBounds && (layout.cookieBounds.left < -1 || layout.cookieBounds.right > layout.viewportWidth + 1 || layout.cookieBounds.top < -1 || layout.cookieBounds.bottom > window.innerHeight + 1)) {
+    if (layout.cookieBounds && (layout.cookieBounds.left < -1 || layout.cookieBounds.right > layout.viewportWidth + 1 || layout.cookieBounds.top < -1 || layout.cookieBounds.bottom > layout.viewportHeight + 1)) {
       failures.push(`${label}: cookie banner extends outside the viewport`);
     }
     if (layout.slatsPosition !== 'fixed') failures.push(`${label}: slats are not fixed to the viewport`);
