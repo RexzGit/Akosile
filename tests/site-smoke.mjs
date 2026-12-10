@@ -94,7 +94,8 @@ async function checkPage(page, label, errors) {
           backgroundImage: style.backgroundImage,
           backgroundColor: style.backgroundColor,
           backgroundClip: style.backgroundClip,
-          webkitTextFillColor: style.webkitTextFillColor
+          webkitTextFillColor: style.webkitTextFillColor,
+          fontFamily: style.fontFamily
         };
       })(),
       revealReady: document.documentElement.classList.contains('lux-reveal-ready'),
@@ -113,8 +114,37 @@ async function checkPage(page, label, errors) {
     if (!(layout.shellZ > layout.slatsZ)) failures.push(`${label}: slat layer does not sit below page content`);
     if (!layout.slatsCanvas && !layout.slatsFallback) failures.push(`${label}: slat canvas has neither WebGL nor CSS fallback`);
     if (layout.mainContentBackground !== 'rgba(0, 0, 0, 0)') failures.push(`${label}: landing content background is covering the slat layer (${layout.mainContentBackground})`);
-    if (!layout.emphasisStyle || layout.emphasisStyle.backgroundImage !== 'none' || layout.emphasisStyle.backgroundClip !== 'border-box') failures.push(`${label}: emphasized hero text still has gradient clipping/background styling`);
+    if (!layout.emphasisStyle ||
+        layout.emphasisStyle.backgroundImage !== 'none' ||
+        layout.emphasisStyle.backgroundColor !== 'rgba(0, 0, 0, 0)' ||
+        layout.emphasisStyle.backgroundClip !== 'border-box' ||
+        layout.emphasisStyle.webkitTextFillColor !== 'rgb(119, 125, 108)') {
+      failures.push(`${label}: emphasized hero text is still being styled as a dark text chip`);
+    }
     if (!layout.revealReady || !layout.heroRevealed) failures.push(`${label}: hero fade-up did not become visible`);
+    if (layout.revealReady) {
+      const revealStats = await page.evaluate(async () => {
+        const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+        const step = Math.max(260, Math.round(window.innerHeight * 0.68));
+        for (let y = 0; y <= maxScroll; y += step) {
+          window.scrollTo(0, y);
+          await new Promise(resolveWait => setTimeout(resolveWait, 130));
+        }
+        window.scrollTo(0, maxScroll);
+        await new Promise(resolveWait => setTimeout(resolveWait, 250));
+        const visibleTargets = [...document.querySelectorAll('.lux-reveal')]
+          .filter(element => !element.hidden && element.getBoundingClientRect().height > 0);
+        return {
+          total: visibleTargets.length,
+          revealed: visibleTargets.filter(element => element.classList.contains('is-visible')).length
+        };
+      });
+      if (revealStats.revealed !== revealStats.total) {
+        failures.push(`${label}: scroll reveals incomplete (${revealStats.revealed}/${revealStats.total})`);
+      }
+      await page.evaluate(() => window.scrollTo(0, 0));
+      await page.waitForTimeout(180);
+    }
   } else {
     if (!layout.workspaceGrid) failures.push(`${label}: workspace app layout is missing`);
     if (layout.fontOptions < 23) failures.push(`${label}: expected workspace font choices were not found (got ${layout.fontOptions})`);
