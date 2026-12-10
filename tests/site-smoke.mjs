@@ -112,6 +112,14 @@ async function checkPage(page, label, errors) {
         const footer = document.querySelector('footer');
         return footer ? getComputedStyle(footer).color : null;
       })(),
+      notFoundSurface: (() => {
+        const card = document.querySelector('#notFoundView');
+        return card ? getComputedStyle(card).backgroundColor : null;
+      })(),
+      legalDialogSurface: (() => {
+        const modal = document.querySelector('#legalModal .modal');
+        return modal ? getComputedStyle(modal).backgroundColor : null;
+      })(),
       featureGridTracks: (() => {
         const grid = document.querySelector('.bento-grid');
         return grid ? getComputedStyle(grid).gridTemplateColumns.trim().split(/\s+/).length : 0;
@@ -230,6 +238,8 @@ async function checkPage(page, label, errors) {
     if (layout.featureVisualBackground !== 'rgb(18, 18, 18)') failures.push(`${label}: feature illustration tiles are not dark (${layout.featureVisualBackground})`);
     if (layout.featureSectionHeadingColor !== 'rgb(255, 255, 255)') failures.push(`${label}: feature section heading is not white (${layout.featureSectionHeadingColor})`);
     if (layout.footerTextColor !== 'rgb(142, 142, 147)') failures.push(`${label}: footer text contrast colour is incorrect (${layout.footerTextColor})`);
+    if (layout.notFoundSurface !== 'rgb(22, 22, 22)' && layout.notFoundSurface !== 'rgba(0, 0, 0, 0)') failures.push(`${label}: 404 surface is not using the graphite landing treatment (${layout.notFoundSurface})`);
+    if (layout.legalDialogSurface !== 'rgb(25, 25, 25)') failures.push(`${label}: legal dialog surface is not using the dark commerce treatment (${layout.legalDialogSurface})`);
     const expectedTracks = layout.viewportWidth > 1080 ? 3 : layout.viewportWidth > 560 ? 2 : 1;
     if (layout.featureGridTracks !== expectedTracks) failures.push(`${label}: feature grid has ${layout.featureGridTracks} columns; expected ${expectedTracks}`);
     if (layout.orbitItemPosition !== 'relative') failures.push(`${label}: resale niches are not using the responsive chip-grid layout (${layout.orbitItemPosition})`);
