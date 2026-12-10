@@ -402,10 +402,12 @@ try {
       const ngnButtonState = document.querySelector('#btnCurrNGN')?.getAttribute('aria-pressed');
       setCurrency('USD');
       const usdActive = document.querySelector('#btnCurrUSD')?.classList.contains('active') === true;
-      return { ngnActive, usdActive, ngnButtonState };
+      const usdButtonState = document.querySelector('#btnCurrUSD')?.getAttribute('aria-pressed');
+      return { ngnActive, usdActive, ngnButtonState, usdButtonState };
     });
-    if (!currencySwitch.ngnActive || !currencySwitch.usdActive) {
-      failures.push(`${viewport.name} landing: USD/NGN switcher did not update its active segment correctly`);
+    if (!currencySwitch.ngnActive || !currencySwitch.usdActive ||
+        currencySwitch.ngnButtonState !== 'true' || currencySwitch.usdButtonState !== 'true') {
+      failures.push(`${viewport.name} landing: USD/NGN switcher did not update its visual and accessible active states correctly`);
     }
     const landingFallback = await page.evaluate(() => {
       const previous = { status: state.rateStatus, date: state.rateDate, rate: state.ngnRate };
