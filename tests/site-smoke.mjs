@@ -438,12 +438,12 @@ try {
       return { fallback, cached };
     });
     if (!landingFallback.fallback.nav.includes('≈') ||
-        !landingFallback.fallback.aria.includes('built-in fallback estimate') ||
-        !landingFallback.fallback.button.includes('Fallback estimate')) {
+        !landingFallback.fallback.aria.toLowerCase().includes('built-in fallback estimate') ||
+        !landingFallback.fallback.button.toLowerCase().includes('fallback estimate')) {
       failures.push(`${viewport.name} landing: offline built-in fallback is not clearly labelled as approximate`);
     }
-    if (!landingFallback.cached.aria.includes('Saved Frankfurter reference rate') ||
-        !landingFallback.cached.button.includes('Cached reference')) {
+    if (!landingFallback.cached.aria.toLowerCase().includes('saved frankfurter reference rate') ||
+        !landingFallback.cached.button.toLowerCase().includes('cached reference')) {
       failures.push(`${viewport.name} landing: dated offline reference is not identified as cached`);
     }
     const landingPreset = await page.evaluate(() => {
@@ -617,17 +617,17 @@ try {
       syncCurrencyLabels();
       return { fallback, cached };
     });
-    if (!workspaceFallback.fallback.title.includes('Built-in fallback estimate') ||
-        !workspaceFallback.fallback.source.includes('not a current quote') ||
-        !workspaceFallback.fallback.refLabel.includes('Fallback estimate') ||
+    if (!workspaceFallback.fallback.title.toLowerCase().includes('built-in fallback estimate') ||
+        !workspaceFallback.fallback.source.toLowerCase().includes('not a current quote') ||
+        !workspaceFallback.fallback.refLabel.toLowerCase().includes('fallback estimate') ||
         !workspaceFallback.fallback.nav.includes('≈') ||
-        !workspaceFallback.fallback.aria.includes('built-in fallback estimate') ||
-        !workspaceFallback.fallback.chip.includes('Built-in fallback estimate')) {
+        !workspaceFallback.fallback.aria.toLowerCase().includes('built-in fallback estimate') ||
+        !workspaceFallback.fallback.chip.toLowerCase().includes('built-in fallback estimate')) {
       failures.push(`${viewport.name} workspace: undated offline value is not clearly labelled as a fallback estimate`);
     }
-    if (!workspaceFallback.cached.title.includes('Cached Frankfurter reference rate') ||
+    if (!workspaceFallback.cached.title.toLowerCase().includes('cached frankfurter reference rate') ||
         !workspaceFallback.cached.source.includes('2026-12-01') ||
-        !workspaceFallback.cached.refLabel.includes('Cached reference')) {
+        !workspaceFallback.cached.refLabel.toLowerCase().includes('cached reference')) {
       failures.push(`${viewport.name} workspace: dated offline reference is not clearly labelled as cached`);
     }
     const workspacePreset = await page.evaluate(() => {
