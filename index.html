@@ -13,16 +13,16 @@
 
 <!-- Meta Title + Description -->
 <title>À𐌊Ọ𐌔Í𐌋Ẹ — Smart Profit, Inventory &amp; Cash Flow Tracker (USD ⇄ NGN)</title>
-<meta name="description" content="Know your real profit before you buy. Switch seamlessly between Naira (₦) and Dollar ($) with live Frankfurter FX rates, compare marketplace fees, track inventory age, and hit your monthly resale goals.">
+<meta name="description" content="Know your real profit before you buy. Switch seamlessly between Naira (₦) and Dollar ($) with the latest available Frankfurter USD/NGN reference rate, compare marketplace fees, track inventory age, and hit your monthly resale goals.">
 
 <!-- Social Preview Image (Open Graph & Twitter Card) -->
 <meta property="og:title" content="À𐌊Ọ𐌔Í𐌋Ẹ — Smart Profit &amp; Inventory Tracker (USD ⇄ NGN)">
-<meta property="og:description" content="Calculate real profit after marketplace fees in Naira or Dollars with live Frankfurter rates, track inventory age &amp; sell-through rate, and hit your monthly income goals.">
+<meta property="og:description" content="Calculate real profit after marketplace fees in Naira or Dollars with the latest available Frankfurter reference rate, track inventory age &amp; sell-through rate, and hit your monthly income goals.">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://raw.githubusercontent.com/RexzGit/Akosile/main/screenshot-2026-12-08-024447.png">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="À𐌊Ọ𐌔Í𐌋Ẹ — Smart Profit &amp; Inventory Tracker (USD ⇄ NGN)">
-<meta name="twitter:description" content="Calculate real profit after marketplace fees in Naira or Dollars with live Frankfurter rates.">
+<meta name="twitter:description" content="Calculate real profit after marketplace fees in Naira or Dollars with the latest available Frankfurter reference rate.">
 
 <!-- Favicon -->
 <link rel="icon" type="image/png" href="screenshot-2026-12-08-024447.png?v=3">
@@ -1253,19 +1253,19 @@ body .toast{z-index:120}
 <section class="hero" id="top">
   <div class="hero-slats" id="heroSlats" aria-hidden="true"></div>
   <div>
-    <div class="badge-pill"><span class="badge-dot"></span> Live Frankfurter FX · USD ⇄ NGN</div>
+    <div class="badge-pill"><span class="badge-dot"></span> Frankfurter reference rate · USD ⇄ NGN</div>
     <h1>Stop guessing.<br><span class="animated-gradient-text">Start knowing your profit.</span></h1>
-    <p>Switch seamlessly between Naira (₦) and Dollar ($) powered by live Frankfurter exchange rates, compare marketplace fees in one click, spot slow-moving stock early, and hit your monthly resale target.</p>
+    <p>Switch seamlessly between Naira (₦) and Dollar ($) using the latest available Frankfurter reference rate, compare editable marketplace fee assumptions, spot slow-moving stock early, and hit your monthly resale target.</p>
     <div class="hero-user" id="heroUser" hidden>
       <span id="heroAvatarSlot"></span>
       <span>Welcome back, <b id="heroUserName"></b> · <button type="button" class="linkbtn" onclick="signOutLanding()">Not you? Sign out</button></span>
     </div>
     <div class="heroactions">
       <button class="btn primary shimmer-cta" id="heroCtaBtn" type="button" onclick="FL_start()">Start tracking free ↗</button>
-      <button class="btn" type="button" onclick="refreshRate()" id="heroFxBtn">Live NGN Rate: ₦1,355.14</button>
+      <button class="btn" type="button" onclick="refreshRate()" id="heroFxBtn">Refresh reference rate · ₦1,355.14</button>
     </div>
     <div class="micro">
-      <span>Live Frankfurter API Naira sync</span>
+      <span>Latest Frankfurter reference rate</span>
       <span>Works offline in your browser</span>
       <span>No sign-up required</span>
     </div>
@@ -1303,7 +1303,7 @@ body .toast{z-index:120}
               <g transform="translate(462 31) rotate(7)"><rect width="94" height="61" rx="5" fill="#111"/><text x="11" y="17" fill="#aaa" font-family="Arial,sans-serif" font-size="7" letter-spacing="1.3">SAMPLE PROFIT</text><text x="11" y="41" fill="#fff" font-family="Arial,sans-serif" font-size="17" font-weight="700">+$840</text><path d="M66 44 74 36 82 39 88 27" fill="none" stroke="#aaa" stroke-width="1.5"/></g>
             </g>
             <g data-depth="1.8" transform="translate(51 22)"><rect width="118" height="37" rx="5" fill="#fff"/><circle cx="17" cy="18" r="4" fill="#171717"/><text x="30" y="16" fill="#191919" font-family="Arial,sans-serif" font-size="8" font-weight="700" letter-spacing="1">COST LOG</text><text x="30" y="27" fill="#777" font-family="Arial,sans-serif" font-size="7">Every entry accounted for</text></g>
-            <g data-depth="2.1" transform="translate(500 224)"><rect width="91" height="34" rx="5" fill="#111"/><text x="11" y="14" fill="#aaa" font-family="Arial,sans-serif" font-size="7" letter-spacing="1">USD / NGN</text><text x="11" y="26" fill="#fff" font-family="Arial,sans-serif" font-size="8" font-weight="700">LIVE RATE</text></g>
+            <g data-depth="2.1" transform="translate(500 224)"><rect width="91" height="34" rx="5" fill="#111"/><text x="11" y="14" fill="#aaa" font-family="Arial,sans-serif" font-size="7" letter-spacing="1">USD / NGN</text><text x="11" y="26" fill="#fff" font-family="Arial,sans-serif" font-size="8" font-weight="700">REFERENCE RATE</text></g>
           </svg>
           <div class="ledger-picture__callout ledger-picture__callout--left" data-depth="2.5"><span>01 / RECORD</span><strong>Every item.<br>One clear ledger.</strong></div>
           <div class="ledger-picture__callout ledger-picture__callout--right" data-depth="2.9"><span>02 / REVIEW</span><strong>Know the<br>real number.</strong></div>
@@ -1351,19 +1351,19 @@ body .toast{z-index:120}
 <!-- 5. Magic UI Infinite Marquee Strip -->
 <div class="marquee-shell" aria-label="Marketplace benchmarks">
   <div class="marquee-track">
-    <div class="mq-item"><span class="mq-pill">Frankfurter API</span> Live USD ⇄ NGN central bank exchange feed</div>
-    <div class="mq-item"><span class="mq-pill">eBay 13.25%</span> Instant fee deduction</div>
-    <div class="mq-item"><span class="mq-pill">Local / Jiji 0%</span> Direct Naira cash &amp; transfer margin</div>
-    <div class="mq-item"><span class="mq-pill">StockX 10%</span> Sneaker &amp; streetwear payout</div>
-    <div class="mq-item"><span class="mq-pill">Poshmark 20%</span> Fashion resale net calculator</div>
+    <div class="mq-item"><span class="mq-pill">Frankfurter API</span> Latest blended USD ⇄ NGN reference rate</div>
+    <div class="mq-item"><span class="mq-pill">eBay · 13.25% example fee</span> Illustrative fee input · edit before calculating</div>
+    <div class="mq-item"><span class="mq-pill">Local / Jiji · 0% example fee</span> Illustrative direct-sale fee input · edit as needed</div>
+    <div class="mq-item"><span class="mq-pill">StockX · 10% example fee</span> Illustrative resale fee input · edit before calculating</div>
+    <div class="mq-item"><span class="mq-pill">Poshmark · 20% example fee</span> Illustrative fashion fee input · edit before calculating</div>
     <div class="mq-item"><span class="mq-pill">30d+ Alert</span> Slow-moving inventory radar</div>
     <div class="mq-item"><span class="mq-pill">Bundle Split</span> Instant multi-item lot costing</div>
     <!-- Duplicate set for seamless infinite loop -->
-    <div class="mq-item"><span class="mq-pill">Frankfurter API</span> Live USD ⇄ NGN central bank exchange feed</div>
-    <div class="mq-item"><span class="mq-pill">eBay 13.25%</span> Instant fee deduction</div>
-    <div class="mq-item"><span class="mq-pill">Local / Jiji 0%</span> Direct Naira cash &amp; transfer margin</div>
-    <div class="mq-item"><span class="mq-pill">StockX 10%</span> Sneaker &amp; streetwear payout</div>
-    <div class="mq-item"><span class="mq-pill">Poshmark 20%</span> Fashion resale net calculator</div>
+    <div class="mq-item"><span class="mq-pill">Frankfurter API</span> Latest blended USD ⇄ NGN reference rate</div>
+    <div class="mq-item"><span class="mq-pill">eBay · 13.25% example fee</span> Illustrative fee input · edit before calculating</div>
+    <div class="mq-item"><span class="mq-pill">Local / Jiji · 0% example fee</span> Illustrative direct-sale fee input · edit as needed</div>
+    <div class="mq-item"><span class="mq-pill">StockX · 10% example fee</span> Illustrative resale fee input · edit before calculating</div>
+    <div class="mq-item"><span class="mq-pill">Poshmark · 20% example fee</span> Illustrative fashion fee input · edit before calculating</div>
     <div class="mq-item"><span class="mq-pill">30d+ Alert</span> Slow-moving inventory radar</div>
     <div class="mq-item"><span class="mq-pill">Bundle Split</span> Instant multi-item lot costing</div>
   </div>
@@ -1387,15 +1387,15 @@ body .toast{z-index:120}
 
 <!-- 2. 21st.dev + 6. ReactBits Spotlight Bento Grid -->
 <div class="sectionhead" id="how-it-works">
-  <div><h2>How À𐌊Ọ𐌔Í𐌋Ẹ works</h2><p>Engineered with live FX conversion and modern financial interface patterns.</p></div>
+  <div><h2>How À𐌊Ọ𐌔Í𐌋Ẹ works</h2><p>Built around the latest available FX reference rate and editable marketplace fee assumptions.</p></div>
 </div>
 <section class="bento-grid">
   <article class="spotlight-card">
     <div class="bento-visual" aria-hidden="true">
       <svg width="100%" height="36" viewBox="0 0 220 36"><rect x="4" y="10" width="58" height="16" rx="5" fill="rgba(244,63,94,0.48)"/><rect x="66" y="10" width="26" height="16" rx="5" fill="rgba(245,158,11,0.58)"/><rect x="96" y="10" width="120" height="16" rx="5" fill="rgba(147,51,234,0.78)"/></svg>
     </div>
-    <div class="bento-step"><span class="bento-num">1</span>Live Frankfurter NGN &amp; fee check</div>
-    <p class="bento-desc">Convert between Naira and USD using real-time Frankfurter rates and test marketplace fees before buying.</p>
+    <div class="bento-step"><span class="bento-num">1</span>Frankfurter reference rate &amp; fee check</div>
+    <p class="bento-desc">Convert between Naira and USD using the latest available Frankfurter reference rate and test marketplace fees before buying.</p>
   </article>
 
   <article class="spotlight-card">
@@ -1426,7 +1426,7 @@ body .toast{z-index:120}
 
 <!-- Footer -->
 <footer>
-  <div>© 2026 À𐌊Ọ𐌔Í𐌋Ẹ · Smart Profit &amp; Inventory Tracking · Live NGN via Frankfurter API</div>
+  <div>© 2026 À𐌊Ọ𐌔Í𐌋Ẹ · Smart Profit &amp; Inventory Tracking · USD/NGN reference rate via Frankfurter API</div>
   <div class="footer-links">
     <button type="button" onclick="openLegalModal('privacy')">Privacy Policy</button>
     <button type="button" onclick="openLegalModal('terms')">Terms &amp; Conditions</button>
@@ -1665,7 +1665,7 @@ async function fetchLiveNgnRate({ silent = true } = {}) {
     state.rateStatus = 'live';
     state.rateDate = dateStr || new Date().toISOString().slice(0, 10);
     renderLanding();
-    if (!silent) toast(`Synced Frankfurter live rate: $1 = ₦${rate.toLocaleString('en-NG', { maximumFractionDigits: 2 })}`);
+    if (!silent) toast(`Fetched latest Frankfurter reference rate: $1 = ₦${rate.toLocaleString('en-NG', { maximumFractionDigits: 2 })}`);
   } catch {
     state.rateStatus = 'offline';
     renderLanding();
@@ -1760,7 +1760,7 @@ function syncCurrencyLabels() {
   $('btnCurrUSD').classList.toggle('active', !isNgn);
   $('btnCurrNGN').classList.toggle('active', isNgn);
   $('navRateText').textContent = `$1 = ₦${rateRounded}`;
-  $('heroFxBtn').textContent = `Live NGN Rate: ₦${rateStr}`;
+  $('heroFxBtn').textContent = `Reference rate: ₦${rateStr}`;
   $('navLiveDot').className = state.rateStatus === 'live' ? 'live-dot' : (state.rateStatus === 'offline' ? 'live-dot offline' : 'live-dot loading');
 
   // Hero exploded deal breakdown
