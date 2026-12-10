@@ -201,11 +201,10 @@ try {
   // Check the real preview for pull requests and the public deployment after main merges.
   // Wait for the unique CSS marker so we don't inspect a stale Vercel deployment.
   const isMainPush = process.env.GITHUB_REF === 'refs/heads/main';
-  const isPullRequest = process.env.GITHUB_EVENT_NAME === 'pull_request';
-  const remoteUrl = isMainPush
-    ? process.env.AKOSILE_LIVE_SITE_URL
-    : (isPullRequest ? process.env.AKOSILE_PREVIEW_SITE_URL : '');
-  const remoteKind = isMainPush ? 'live' : 'preview';
+  // Vercel Preview Protection may require a deployment-specific bypass token.
+  // Keep PR checks on the local production build; test the public domain after merge.
+  const remoteUrl = isMainPush ? process.env.AKOSILE_LIVE_SITE_URL : '';
+  const remoteKind = 'live';
 
   if (remoteUrl) {
     const base = remoteUrl.endsWith('/') ? remoteUrl : remoteUrl + '/';
