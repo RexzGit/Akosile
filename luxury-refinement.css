@@ -1687,3 +1687,23 @@ body.landing-page #mainContent .sectionhead > div::before {
 @media (prefers-reduced-motion: reduce) {
   body.landing-page .marquee-track { animation: none !important; }
 }
+
+
+/* Make the consent choice clear while keeping the privacy notice compact. */
+body.landing-page .cookie-banner .btn.primary {
+  color: #0a0a0a !important;
+  background: #c8f560 !important;
+  border-color: #c8f560 !important;
+}
+body.landing-page .cookie-banner .btn.primary:hover {
+  background: #d5ff78 !important;
+  border-color: #d5ff78 !important;
+}
+body.landing-page .cookie-banner .btn:not(.primary) {
+  color: #dedee1 !important;
+  background: rgba(255,255,255,.045) !important;
+  border-color: rgba(255,255,255,.12) !important;
+}
+body.landing-page .cookie-banner .btn:not(.primary):hover {
+  background: rgba(255,255,255,.09) !important;
+}
