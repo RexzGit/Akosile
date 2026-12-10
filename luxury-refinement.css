@@ -1760,3 +1760,34 @@ body.landing-page #heroCard .ba-divider {
     transition: none !important;
   }
 }
+
+
+/* Keep the mobile consent notice compact enough to leave the live ledger visible. */
+@media (max-width: 560px) {
+  body.landing-page .cookie-banner {
+    display: grid !important;
+    grid-template-columns: minmax(0,1fr) !important;
+    gap: 6px !important;
+    max-height: none !important;
+    overflow: visible !important;
+    padding: 9px 10px !important;
+  }
+  body.landing-page .cookie-banner p {
+    margin: 0 !important;
+    flex-basis: auto !important;
+    font-size: 9px !important;
+    line-height: 1.35 !important;
+  }
+  body.landing-page .cookie-banner > div {
+    display: flex !important;
+    justify-content: flex-end !important;
+    flex-wrap: nowrap !important;
+    gap: 6px !important;
+  }
+  body.landing-page .cookie-banner .btn {
+    min-height: 28px !important;
+    padding: 5px 10px !important;
+    font-size: 9px !important;
+    white-space: nowrap !important;
+  }
+}
