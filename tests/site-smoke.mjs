@@ -388,6 +388,23 @@ try {
     if (await legalDialog.evaluate(el => el.classList.contains('show'))) {
       failures.push(`${viewport.name} landing: clicking the legal backdrop did not close the dialog`);
     }
+    const consentBanner = page.locator('body.landing-page .cookie-banner');
+    const consentChoice = page.locator('body.landing-page .cookie-banner .btn').first();
+    if (await consentBanner.isVisible()) {
+      await consentChoice.click();
+      await page.waitForFunction(() => {
+        const banner = document.querySelector('body.landing-page .cookie-banner');
+        return !banner || getComputedStyle(banner).display === 'none';
+      }, null, { timeout: 2000 });
+      if (await consentBanner.isVisible()) {
+        failures.push(`${viewport.name} landing: cookie banner remained visible after a saved consent choice`);
+      }
+      await page.reload({ waitUntil: 'domcontentloaded' });
+      await page.waitForTimeout(150);
+      if (await consentBanner.isVisible()) {
+        failures.push(`${viewport.name} landing: dismissed cookie banner reappeared after reload`);
+      }
+    }
     await page.screenshot({ path: `artifacts/${viewport.name}-landing.png`, fullPage: true });
 
     pageErrors.length = 0;
