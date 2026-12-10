@@ -66,9 +66,7 @@ const viewports = [
   { name: 'mobile', width: 390, height: 844 }
 ];
 
-async function checkPage(page, label) {
-  const errors = [];
-  page.on('pageerror', error => errors.push(error.message));
+async function checkPage(page, label, errors) {
   await page.waitForTimeout(1100);
   const layout = await page.evaluate(() => {
     const slats = document.querySelector('#heroSlats');
@@ -111,12 +109,15 @@ async function checkPage(page, label) {
 try {
   for (const viewport of viewports) {
     const page = await browser.newPage({ viewport });
+    const pageErrors = [];
+    page.on('pageerror', error => pageErrors.push(error.message));
     await page.goto(baseUrl, { waitUntil: 'domcontentloaded', timeout: 30000 });
-    await checkPage(page, `${viewport.name} landing`);
+    await checkPage(page, `${viewport.name} landing`, pageErrors);
     await page.screenshot({ path: `artifacts/${viewport.name}-landing.png`, fullPage: true });
 
+    pageErrors.length = 0;
     await page.goto(`${baseUrl}/workspace.html`, { waitUntil: 'domcontentloaded', timeout: 30000 });
-    await checkPage(page, `${viewport.name} workspace`);
+    await checkPage(page, `${viewport.name} workspace`, pageErrors);
     await page.screenshot({ path: `artifacts/${viewport.name}-workspace.png`, fullPage: true });
     await page.close();
   }
@@ -125,6 +126,8 @@ try {
     viewport: { width: 1280, height: 900 },
     reducedMotion: 'reduce'
   });
+  const reducedErrors = [];
+  reduced.on('pageerror', error => reducedErrors.push(error.message));
   await reduced.goto(baseUrl, { waitUntil: 'domcontentloaded', timeout: 30000 });
   await reduced.waitForTimeout(300);
   const reducedState = await reduced.evaluate(() => {
@@ -135,7 +138,8 @@ try {
     };
   });
   if (reducedState.hiddenByReveal) failures.push('reduced motion: landing hero remains hidden');
-  results.push({ label: 'reduced-motion landing', ...reducedState });
+  if (reducedErrors.length) failures.push(...reducedErrors.map(message => `reduced-motion landing: uncaught page error: ${message}`));
+  results.push({ label: 'reduced-motion landing', ...reducedState, pageErrors: reducedErrors });
   await reduced.screenshot({ path: 'artifacts/reduced-motion-landing.png', fullPage: true });
   await reduced.close();
 } finally {
