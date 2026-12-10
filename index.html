@@ -2213,21 +2213,6 @@ function clearFieldError(fieldId) {
   if (err) err.classList.remove('show');
 }
 
-function closeModal(id) { $(id).classList.remove('show'); }
-document.querySelectorAll('.modalback').forEach(m => {
-  m.addEventListener('click', e => { if (e.target === m) m.classList.remove('show'); });
-});
-
-function clearFieldError(fieldId) {
-  $(fieldId).classList.remove('invalid');
-  const err = $(fieldId + 'Err');
-  if (err) err.classList.remove('show');
-}
-
-document.querySelectorAll('.modalback').forEach(m => {
-  m.addEventListener('click', e => { if (e.target === m) m.classList.remove('show'); });
-});
-
 /* CURSOR-FOLLOWING SLIDING PANEL */
 (function initCursorSlidingPanel() {
   const box = $('baBox');
