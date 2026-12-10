@@ -88,6 +88,10 @@ async function checkPage(page, label, errors) {
       landingBackground: getComputedStyle(document.body).backgroundColor,
       browserThemeColor: document.querySelector('meta[name="theme-color"]')?.content ?? null,
       landingNavLinks: document.querySelectorAll('body.landing-page nav .navlinks a').length,
+      nichePrompt: document.querySelector('#categories .orbit-center p')?.textContent?.trim() || '',
+      nicheDescriptions: [...document.querySelectorAll('#categories .orbit-item span')].map(el => el.textContent.trim()),
+      heroDemoLabel: document.querySelector('#heroCard .ba-after .ba-tag')?.textContent?.trim() || '',
+      sampleProfitLabel: [...document.querySelectorAll('#heroCard svg text')].find(el => el.textContent.trim() === 'SAMPLE PROFIT')?.textContent?.trim() || '',
       landingNavLinksDisplay: (() => {
         const links = document.querySelector('body.landing-page nav .navlinks');
         return links ? getComputedStyle(links).display : 'missing';
@@ -261,6 +265,18 @@ async function checkPage(page, label, errors) {
       }
       if (!sliderFocusedBeforeArrow || !keyPrevented) failures.push(`${label}: comparison slider did not receive/prevent ArrowRight (focused=${sliderFocusedBeforeArrow}, prevented=${keyPrevented})`);
       if (afterArrowScroll !== beforeArrowScroll) failures.push(`${label}: comparison slider arrow key scrolled the page (${beforeArrowScroll} → ${afterArrowScroll})`);
+    }
+    if (label.endsWith('landing')) {
+      if (!layout.nichePrompt.includes('illustrative deal preset') || !layout.nichePrompt.includes('editable assumptions')) {
+        failures.push(`${label}: niche presets are not clearly described as editable examples`);
+      }
+      if (layout.nicheDescriptions.length !== 6 ||
+          layout.nicheDescriptions.some(description => !description.includes('assumed fee')) ||
+          layout.nicheDescriptions.some(description => /avg margin/i.test(description))) {
+        failures.push(`${label}: niche tags do not consistently label illustrative fee assumptions`);
+      }
+      if (!layout.heroDemoLabel.includes('Live Demo')) failures.push(`${label}: hero comparison is not identified as demo data`);
+      if (!layout.sampleProfitLabel) failures.push(`${label}: illustrative profit in the ledger artwork is not labelled as a sample`);
     }
     if (!layout.headingText) failures.push(`${label}: landing hero heading is missing`);
     if (layout.landingBackground !== 'rgb(10, 10, 10)') failures.push(`${label}: landing page is not using the dark commerce background (${layout.landingBackground})`);
