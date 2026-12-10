@@ -22,9 +22,12 @@
 }
 
 /* ---------- Landing page: warm editorial canvas ---------- */
-body.landing-page,
-body.landing-page #mainContent {
+body.landing-page {
   background: var(--lux-paper) !important;
+  color: var(--lux-ink) !important;
+}
+body.landing-page #mainContent {
+  background: transparent !important;
   color: var(--lux-ink) !important;
 }
 body.landing-page {
@@ -971,4 +974,28 @@ body.landing-page #heroSlats.hero-slats.hero-slats--fallback canvas { display: n
     transition: none !important;
     will-change: auto !important;
   }
+}
+
+
+/* The landing content wrapper must not paint over the fixed slat canvas. */
+body.landing-page #mainContent {
+  background: transparent !important;
+}
+
+/* Reset the original gradient-text clipping completely; it is now editorial text. */
+body.landing-page .hero h1 .animated-gradient-text {
+  display: inline !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  background: transparent !important;
+  background-clip: border-box !important;
+  -webkit-background-clip: border-box !important;
+  color: #777d6c !important;
+  -webkit-text-fill-color: #777d6c !important;
+  text-shadow: none !important;
 }
