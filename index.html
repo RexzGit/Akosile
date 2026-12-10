@@ -1240,6 +1240,14 @@ body .toast{z-index:120}
   </div>
 </nav>
 
+<div class="cookie-banner" id="cookieBanner" role="region" aria-label="Cookie and storage preferences">
+  <p>Workspace and appearance sync with Firebase. Usage counters stay local; fonts/effects load externally.</p>
+  <div style="display:flex;gap:8px;flex-wrap:wrap">
+    <button class="btn small" type="button" onclick="saveCookieChoice('essential')">Essential only</button>
+    <button class="btn primary small" type="button" onclick="saveCookieChoice('all')">Accept all</button>
+  </div>
+</div>
+
 <!-- Custom 404 Page -->
 <section class="notfound-card" id="notFoundView" aria-live="polite">
   <div class="badge-pill" style="margin:auto"><span class="badge-dot"></span> 404 · Page Not Found</div>
@@ -1438,13 +1446,7 @@ body .toast{z-index:120}
 </div>
 
 <!-- Cookie & Local Storage Consent Banner -->
-<div class="cookie-banner" id="cookieBanner" role="region" aria-label="Cookie and storage preferences">
-  <p>Workspace and appearance sync with Firebase. Usage counters stay local; fonts/effects load externally.</p>
-  <div style="display:flex;gap:8px;flex-wrap:wrap">
-    <button class="btn small" type="button" onclick="saveCookieChoice('essential')">Essential only</button>
-    <button class="btn primary small" type="button" onclick="saveCookieChoice('all')">Accept all</button>
-  </div>
-</div>
+
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
