@@ -3158,10 +3158,63 @@ function renderExpenses() {
 /* Waitlist Signup */
 
 /* Modals & Inline Form Validation */
-function openModal(id) { $(id).classList.add('show'); }
-function closeModal(id) { $(id).classList.remove('show'); }
-document.querySelectorAll('.modalback').forEach(m => {
-  m.addEventListener('click', e => { if (e.target === m) m.classList.remove('show'); });
+const modalFocusReturn = new WeakMap();
+
+function getModalFocusables(modal) {
+  return [...modal.querySelectorAll(
+    'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+  )].filter(el => {
+    const style = getComputedStyle(el);
+    return el.getClientRects().length > 0 && style.visibility !== 'hidden' && !el.closest('[hidden]');
+  });
+}
+
+function openModal(id) {
+  const modal = $(id);
+  if (!modal) return;
+  if (!modal.classList.contains('show')) modalFocusReturn.set(modal, document.activeElement);
+  modal.classList.add('show');
+  requestAnimationFrame(() => {
+    if (!modal.classList.contains('show')) return;
+    const focusables = getModalFocusables(modal);
+    const target = focusables[0] || modal;
+    if (target === modal && !modal.hasAttribute('tabindex')) modal.setAttribute('tabindex', '-1');
+    target.focus({ preventScroll: true });
+  });
+}
+
+function closeModal(id) {
+  const modal = $(id);
+  if (!modal) return;
+  modal.classList.remove('show');
+  const previous = modalFocusReturn.get(modal);
+  modalFocusReturn.delete(modal);
+  if (previous?.isConnected && typeof previous.focus === 'function') {
+    previous.focus({ preventScroll: true });
+  }
+}
+
+document.querySelectorAll('.modalback').forEach(modal => {
+  modal.addEventListener('click', event => {
+    if (event.target === modal) closeModal(modal.id);
+  });
+  modal.addEventListener('keydown', event => {
+    if (event.key !== 'Tab') return;
+    const focusables = getModalFocusables(modal);
+    if (!focusables.length) {
+      event.preventDefault();
+      return;
+    }
+    const first = focusables[0];
+    const last = focusables[focusables.length - 1];
+    if (event.shiftKey && (document.activeElement === first || !modal.contains(document.activeElement))) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && (document.activeElement === last || !modal.contains(document.activeElement))) {
+      event.preventDefault();
+      first.focus();
+    }
+  });
 });
 
 function clearFieldError(fieldId) {
@@ -3906,7 +3959,7 @@ $('importJsonInput').addEventListener('change', async e => {
 /* Keyboard Shortcuts */
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape') {
-    document.querySelectorAll('.modalback.show').forEach(m => m.classList.remove('show'));
+    document.querySelectorAll('.modalback.show').forEach(m => closeModal(m.id));
     return;
   }
   if (!CLOUD.uid) return; // workspace shortcuts are inert until the auth guard passes
