@@ -63,7 +63,8 @@ await import('node:fs/promises').then(({ mkdir }) => mkdir('artifacts', { recurs
 const viewports = [
   { name: 'desktop', width: 1440, height: 960 },
   { name: 'tablet', width: 768, height: 1024 },
-  { name: 'mobile', width: 390, height: 844 }
+  { name: 'mobile', width: 390, height: 844 },
+  { name: 'compact-mobile', width: 320, height: 740 }
 ];
 
 async function checkPage(page, label, errors) {
