@@ -83,3 +83,20 @@ The workspace background uses a lightweight, framework-free adaptation inspired 
 ## License
 
 MIT
+
+## Browser QA
+
+A GitHub Actions workflow at `.github/workflows/site-smoke.yml` runs browser checks on desktop, tablet and mobile layouts. It checks horizontal overflow, the landing-page reveal, the full-screen slat layer, the reduced-motion path, the workspace layout, and uncaught browser exceptions. Screenshots and a JSON summary are uploaded as the `akosile-browser-smoke-results` workflow artifact.
+
+To run the same checks locally from the repository root:
+
+```bash
+npm init -y
+npm install --no-save playwright
+npx playwright install chromium
+node tests/site-smoke.mjs
+```
+
+For deeper visual review, share the public deployed URL or configure a Vercel Preview Deployment for a pull-request branch. Use a separate staging Firebase project and dummy records for authenticated end-to-end testing; never share a production password or commit service-account credentials.
+
+See [SECURITY.md](SECURITY.md) for Firestore rule publishing, App Check setup, API-key restrictions and hosting response headers.
