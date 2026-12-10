@@ -2589,6 +2589,8 @@ fetchLiveNgnRate({ silent: true });
 (async function initMicroSlatsHero() {
   const container = document.getElementById('heroSlats');
   if (!container) return;
+  // Keep a quiet CSS slat treatment visible until WebGL2 successfully mounts.
+  container.classList.add('hero-slats--fallback');
   // Keep the WebGL canvas independent of the hero section's height and stacking context.
   if (container.parentElement !== document.body) document.body.appendChild(container);
 
@@ -2596,7 +2598,7 @@ fetchLiveNgnRate({ silent: true });
   try {
     ogl = await import('https://cdn.jsdelivr.net/npm/ogl@1.0.11/src/index.js');
   } catch (err) {
-    console.warn('MicroSlats: could not load ogl, skipping background.', err);
+    console.warn('MicroSlats: could not load ogl; using the CSS slat fallback.', err);
     return;
   }
   const { Renderer, Program, Mesh, Triangle, RenderTarget, Texture } = ogl;
@@ -2944,10 +2946,18 @@ void main() {
       intro: o.intro, introDuration: o.introDuration, paused: o.paused
     };
 
-    const renderer = new Renderer({ alpha: true, premultipliedAlpha: true, antialias: false, depth: false });
+    let renderer;
+    try {
+      renderer = new Renderer({ alpha: true, premultipliedAlpha: true, antialias: false, depth: false });
+    } catch (err) {
+      console.warn('MicroSlats: WebGL could not be initialised; using the CSS slat fallback.', err);
+      container.classList.add('hero-slats--fallback');
+      return { destroy() {} };
+    }
     const gl = renderer.gl;
     if (!renderer.isWebgl2) {
       gl.getExtension('WEBGL_lose_context')?.loseContext();
+      container.classList.add('hero-slats--fallback');
       return { destroy() {} };
     }
     gl.clearColor(0, 0, 0, 0);
@@ -2957,6 +2967,7 @@ void main() {
     canvas.style.height = '100%';
     canvas.setAttribute('aria-hidden', 'true');
     container.appendChild(canvas);
+    container.classList.remove('hero-slats--fallback');
 
     const geometry = new Triangle(gl);
     const blank = new Texture(gl);
@@ -3241,11 +3252,11 @@ void main() {
       renderer.render({ scene: slatMesh });
 
       const moving = (!s.paused && !reducedMotion && s.speed !== 0) || introClock < 1;
-      if (visible && (moving || fluidActive || fluidDirty)) raf = requestAnimationFrame(frame);
+      if (visible && !document.hidden && (moving || fluidActive || fluidDirty)) raf = requestAnimationFrame(frame);
     };
 
     function start() {
-      if (raf || !visible || !alive) return;
+      if (raf || !visible || !alive || document.hidden) return;
       last = performance.now();
       raf = requestAnimationFrame(frame);
     }
@@ -3267,6 +3278,10 @@ void main() {
     };
 
     const onPointerMove = e => {
+      if (e.pointerType && e.pointerType !== 'mouse' && e.pointerType !== 'pen') {
+        pointer.tracked = false;
+        return;
+      }
       const spot = locate(e);
       if (!fluid || !s.interactive || reducedMotion || !spot.inside) { pointer.tracked = false; return; }
       if (pointer.tracked && (spot.x !== pointer.x || spot.y !== pointer.y)) {
@@ -3278,6 +3293,7 @@ void main() {
     };
 
     const onPointerDown = e => {
+      if (e.pointerType && e.pointerType !== 'mouse' && e.pointerType !== 'pen') return;
       const spot = locate(e);
       if (!fluid || !s.interactive || reducedMotion || !spot.inside) return;
       splashTurn += 2.39996;
@@ -3286,7 +3302,15 @@ void main() {
 
     const onPointerLeave = () => { pointer.tracked = false; };
     const onPointerOut = e => { if (!e.relatedTarget) onPointerLeave(); };
-    const onVisibility = () => { if (!document.hidden) start(); };
+    const onVisibility = () => {
+      if (document.hidden) {
+        if (raf) cancelAnimationFrame(raf);
+        raf = 0;
+        pointer.tracked = false;
+      } else {
+        start();
+      }
+    };
 
     window.addEventListener('pointermove', onPointerMove, { passive: true });
     window.addEventListener('pointerdown', onPointerDown, { passive: true });
@@ -3296,7 +3320,14 @@ void main() {
 
     const resizeObserver = new ResizeObserver(resize);
     resizeObserver.observe(container);
-    const intersectionObserver = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; start(); });
+    const intersectionObserver = new IntersectionObserver(([entry]) => {
+      visible = !!entry?.isIntersecting;
+      if (visible && !document.hidden) start();
+      else {
+        if (raf) cancelAnimationFrame(raf);
+        raf = 0;
+      }
+    });
     intersectionObserver.observe(container);
 
     resize();
@@ -3352,5 +3383,6 @@ void main() {
   <script src="particles.js" defer></script>
   <script src="glitch-text.js" defer></script>
   <script src="hero-interaction.js?v=20261208-gyro1" defer></script>
+  <script src="luxury-interactions.js?v=20261210-02" defer></script>
 </body>
 </html>
