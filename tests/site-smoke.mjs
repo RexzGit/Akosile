@@ -386,6 +386,17 @@ try {
     page.on('pageerror', error => pageErrors.push(error.message));
     await page.goto(baseUrl, { waitUntil: 'domcontentloaded', timeout: 30000 });
     await checkPage(page, `${viewport.name} landing`, pageErrors);
+    const currencySwitch = await page.evaluate(() => {
+      setCurrency('NGN');
+      const ngnActive = document.querySelector('#btnCurrNGN')?.classList.contains('active') === true;
+      const ngnButtonState = document.querySelector('#btnCurrNGN')?.getAttribute('aria-pressed');
+      setCurrency('USD');
+      const usdActive = document.querySelector('#btnCurrUSD')?.classList.contains('active') === true;
+      return { ngnActive, usdActive, ngnButtonState };
+    });
+    if (!currencySwitch.ngnActive || !currencySwitch.usdActive) {
+      failures.push(`${viewport.name} landing: USD/NGN switcher did not update its active segment correctly`);
+    }
     const landingPreset = await page.evaluate(() => {
       const start = window.FL_start;
       const track = window.trackEvent;
