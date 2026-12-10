@@ -198,11 +198,17 @@ try {
   await reduced.screenshot({ path: 'artifacts/reduced-motion-landing.png', fullPage: true });
   await reduced.close();
 
-  // After a main-branch merge, verify the real Vercel deployment too.
-  // Wait for the unique CSS marker so we don't inspect the previous deployment.
-  const liveUrl = process.env.AKOSILE_LIVE_SITE_URL;
-  if (liveUrl && process.env.GITHUB_REF === 'refs/heads/main') {
-    const base = liveUrl.endsWith('/') ? liveUrl : liveUrl + '/';
+  // Check the real preview for pull requests and the public deployment after main merges.
+  // Wait for the unique CSS marker so we don't inspect a stale Vercel deployment.
+  const isMainPush = process.env.GITHUB_REF === 'refs/heads/main';
+  const isPullRequest = process.env.GITHUB_EVENT_NAME === 'pull_request';
+  const remoteUrl = isMainPush
+    ? process.env.AKOSILE_LIVE_SITE_URL
+    : (isPullRequest ? process.env.AKOSILE_PREVIEW_SITE_URL : '');
+  const remoteKind = isMainPush ? 'live' : 'preview';
+
+  if (remoteUrl) {
+    const base = remoteUrl.endsWith('/') ? remoteUrl : remoteUrl + '/';
     const cssUrl = new URL(`luxury-refinement.css?qa=${Date.now()}`, base);
     let ready = false;
     for (let attempt = 0; attempt < 18; attempt++) {
@@ -219,20 +225,20 @@ try {
       } catch {}
       await new Promise(resolveWait => setTimeout(resolveWait, 10000));
     }
-    if (!ready) throw new Error('The live Vercel deployment did not serve the refreshed stylesheet within 3 minutes.');
+    if (!ready) throw new Error(`The Vercel ${remoteKind} deployment did not serve the refreshed stylesheet within 3 minutes.`);
 
     for (const viewport of viewports) {
       const page = await browser.newPage({ viewport });
       const errors = [];
       page.on('pageerror', error => errors.push(error.message));
       await page.goto(base, { waitUntil: 'domcontentloaded', timeout: 45000 });
-      await checkPage(page, `live ${viewport.name} landing`, errors);
-      await page.screenshot({ path: `artifacts/live-${viewport.name}-landing.png`, fullPage: true });
+      await checkPage(page, `${remoteKind} ${viewport.name} landing`, errors);
+      await page.screenshot({ path: `artifacts/${remoteKind}-${viewport.name}-landing.png`, fullPage: true });
 
       errors.length = 0;
       await page.goto(new URL('workspace.html', base).toString(), { waitUntil: 'domcontentloaded', timeout: 45000 });
-      await checkPage(page, `live ${viewport.name} workspace`, errors);
-      await page.screenshot({ path: `artifacts/live-${viewport.name}-workspace.png`, fullPage: true });
+      await checkPage(page, `${remoteKind} ${viewport.name} workspace`, errors);
+      await page.screenshot({ path: `artifacts/${remoteKind}-${viewport.name}-workspace.png`, fullPage: true });
       await page.close();
     }
   }
