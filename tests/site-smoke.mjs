@@ -1,0 +1,254 @@
+import assert from 'node:assert/strict';
+import { createServer } from 'node:http';
+import { readFile, stat } from 'node:fs/promises';
+import { extname, resolve, sep } from 'node:path';
+import { chromium } from 'playwright';
+
+const root = process.cwd();
+const mime = {
+  '.html': 'text/html; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.js': 'text/javascript; charset=utf-8',
+  '.svg': 'image/svg+xml',
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.webp': 'image/webp',
+  '.json': 'application/json; charset=utf-8'
+};
+
+const server = createServer(async (req, res) => {
+  try {
+    const url = new URL(req.url || '/', 'http://127.0.0.1');
+    let pathname = decodeURIComponent(url.pathname);
+    if (pathname === '/') pathname = '/index.html';
+    const file = resolve(root, '.' + pathname);
+    if (!(file === root || file.startsWith(root + sep))) {
+      res.writeHead(403).end('Forbidden');
+      return;
+    }
+    const info = await stat(file);
+    if (!info.isFile()) {
+      res.writeHead(404).end('Not found');
+      return;
+    }
+    const content = await readFile(file);
+    res.writeHead(200, {
+      'Content-Type': mime[extname(file).toLowerCase()] || 'application/octet-stream',
+      'X-Content-Type-Options': 'nosniff',
+      'Referrer-Policy': 'strict-origin-when-cross-origin',
+      'Cache-Control': 'no-store'
+    });
+    res.end(content);
+  } catch {
+    res.writeHead(404).end('Not found');
+  }
+});
+
+await new Promise((resolveListen, reject) => {
+  server.once('error', reject);
+  server.listen(0, '127.0.0.1', resolveListen);
+});
+
+const address = server.address();
+const baseUrl = `http://127.0.0.1:${address.port}`;
+const browser = await chromium.launch({
+  headless: true,
+  args: ['--enable-webgl', '--use-gl=angle', '--use-angle=swiftshader']
+});
+
+const failures = [];
+const results = [];
+await import('node:fs/promises').then(({ mkdir }) => mkdir('artifacts', { recursive: true }));
+const viewports = [
+  { name: 'desktop', width: 1440, height: 960 },
+  { name: 'tablet', width: 768, height: 1024 },
+  { name: 'mobile', width: 390, height: 844 }
+];
+
+async function checkPage(page, label, errors) {
+  await page.waitForTimeout(1100);
+  const layout = await page.evaluate(() => {
+    const slats = document.querySelector('#heroSlats');
+    const shell = document.querySelector('.shell');
+    const heading = document.querySelector('#top h1');
+    const reveal = document.querySelector('.hero h1');
+    const app = document.querySelector('#wsRoot .app');
+    const fontSelect = document.querySelector('#workspaceFontSelect');
+    return {
+      viewportWidth: window.innerWidth,
+      documentWidth: document.documentElement.scrollWidth,
+      bodyWidth: document.body.scrollWidth,
+      headingText: heading?.innerText?.trim() || '',
+      slatsPosition: slats ? getComputedStyle(slats).position : null,
+      slatsZ: slats ? Number(getComputedStyle(slats).zIndex) : null,
+      slatsCanvas: !!slats?.querySelector('canvas'),
+      slatsFallback: !!slats?.classList.contains('hero-slats--fallback'),
+      mainContentBackground: document.querySelector('#mainContent') ? getComputedStyle(document.querySelector('#mainContent')).backgroundColor : null,
+      shellZ: shell ? Number(getComputedStyle(shell).zIndex) : null,
+      emphasisStyle: (() => {
+        const span = document.querySelector('#top h1 .animated-gradient-text');
+        if (!span) return null;
+        const style = getComputedStyle(span);
+        return {
+          backgroundImage: style.backgroundImage,
+          backgroundColor: style.backgroundColor,
+          backgroundClip: style.backgroundClip,
+          webkitTextFillColor: style.webkitTextFillColor,
+          fontFamily: style.fontFamily
+        };
+      })(),
+      revealReady: document.documentElement.classList.contains('lux-reveal-ready'),
+      heroRevealed: !!reveal?.classList.contains('is-visible'),
+      workspaceGrid: app ? getComputedStyle(app).gridTemplateColumns : null,
+      fontOptions: fontSelect?.options?.length ?? 0
+    };
+  });
+
+  if (layout.documentWidth > layout.viewportWidth + 1 || layout.bodyWidth > layout.viewportWidth + 1) {
+    failures.push(`${label}: horizontal overflow (viewport=${layout.viewportWidth}, document=${layout.documentWidth}, body=${layout.bodyWidth})`);
+  }
+  if (label.endsWith('landing')) {
+    if (!layout.headingText) failures.push(`${label}: landing hero heading is missing`);
+    if (layout.slatsPosition !== 'fixed') failures.push(`${label}: slats are not fixed to the viewport`);
+    if (!(layout.shellZ > layout.slatsZ)) failures.push(`${label}: slat layer does not sit below page content`);
+    if (!layout.slatsCanvas && !layout.slatsFallback) failures.push(`${label}: slat canvas has neither WebGL nor CSS fallback`);
+    if (layout.mainContentBackground !== 'rgba(0, 0, 0, 0)') failures.push(`${label}: landing content background is covering the slat layer (${layout.mainContentBackground})`);
+    if (!layout.emphasisStyle ||
+        layout.emphasisStyle.backgroundImage !== 'none' ||
+        layout.emphasisStyle.backgroundColor !== 'rgba(0, 0, 0, 0)' ||
+        layout.emphasisStyle.backgroundClip !== 'border-box' ||
+        layout.emphasisStyle.webkitTextFillColor !== 'rgb(119, 125, 108)') {
+      failures.push(`${label}: emphasized hero text is still being styled as a dark text chip`);
+    }
+    if (!layout.revealReady || !layout.heroRevealed) failures.push(`${label}: hero fade-up did not become visible`);
+    if (layout.revealReady) {
+      const revealStats = await page.evaluate(async () => {
+        const previousScrollBehavior = document.documentElement.style.scrollBehavior;
+        document.documentElement.style.scrollBehavior = 'auto';
+        const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+        const step = Math.max(240, Math.round(window.innerHeight * 0.58));
+        for (let y = 0; y <= maxScroll; y += step) {
+          window.scrollTo({ top: y, left: 0, behavior: 'instant' });
+          await new Promise(resolveWait => requestAnimationFrame(() =>
+            requestAnimationFrame(resolveWait)
+          ));
+          await new Promise(resolveWait => setTimeout(resolveWait, 100));
+        }
+        window.scrollTo({ top: maxScroll, left: 0, behavior: 'instant' });
+        await new Promise(resolveWait => setTimeout(resolveWait, 350));
+        const visibleTargets = [...document.querySelectorAll('.lux-reveal')]
+          .filter(element => !element.hidden && element.getBoundingClientRect().height > 0);
+        return {
+          total: visibleTargets.length,
+          revealed: visibleTargets.filter(element => element.classList.contains('is-visible')).length
+        };
+      });
+      if (revealStats.revealed !== revealStats.total) {
+        failures.push(`${label}: scroll reveals incomplete (${revealStats.revealed}/${revealStats.total})`);
+      }
+      await page.evaluate(() => {
+        window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+        document.documentElement.style.scrollBehavior = '';
+      });
+      await page.waitForTimeout(180);
+    }
+  } else {
+    if (!layout.workspaceGrid) failures.push(`${label}: workspace app layout is missing`);
+    if (layout.fontOptions < 23) failures.push(`${label}: expected workspace font choices were not found (got ${layout.fontOptions})`);
+  }
+  if (errors.length) failures.push(...errors.map(message => `${label}: uncaught page error: ${message}`));
+  results.push({ label, ...layout, pageErrors: errors });
+}
+
+try {
+  for (const viewport of viewports) {
+    const page = await browser.newPage({ viewport });
+    const pageErrors = [];
+    page.on('pageerror', error => pageErrors.push(error.message));
+    await page.goto(baseUrl, { waitUntil: 'domcontentloaded', timeout: 30000 });
+    await checkPage(page, `${viewport.name} landing`, pageErrors);
+    await page.screenshot({ path: `artifacts/${viewport.name}-landing.png`, fullPage: true });
+
+    pageErrors.length = 0;
+    await page.goto(`${baseUrl}/workspace.html`, { waitUntil: 'domcontentloaded', timeout: 30000 });
+    await checkPage(page, `${viewport.name} workspace`, pageErrors);
+    await page.screenshot({ path: `artifacts/${viewport.name}-workspace.png`, fullPage: true });
+    await page.close();
+  }
+
+  const reduced = await browser.newPage({
+    viewport: { width: 1280, height: 900 },
+    reducedMotion: 'reduce'
+  });
+  const reducedErrors = [];
+  reduced.on('pageerror', error => reducedErrors.push(error.message));
+  await reduced.goto(baseUrl, { waitUntil: 'domcontentloaded', timeout: 30000 });
+  await reduced.waitForTimeout(300);
+  const reducedState = await reduced.evaluate(() => {
+    const heading = document.querySelector('.hero h1');
+    return {
+      hiddenByReveal: heading ? Number(getComputedStyle(heading).opacity) < 0.99 : true,
+      transitionDuration: heading ? getComputedStyle(heading).transitionDuration : null
+    };
+  });
+  if (reducedState.hiddenByReveal) failures.push('reduced motion: landing hero remains hidden');
+  if (reducedErrors.length) failures.push(...reducedErrors.map(message => `reduced-motion landing: uncaught page error: ${message}`));
+  results.push({ label: 'reduced-motion landing', ...reducedState, pageErrors: reducedErrors });
+  await reduced.screenshot({ path: 'artifacts/reduced-motion-landing.png', fullPage: true });
+  await reduced.close();
+
+  // Check the real preview for pull requests and the public deployment after main merges.
+  // Wait for the unique CSS marker so we don't inspect a stale Vercel deployment.
+  const isMainPush = process.env.GITHUB_REF === 'refs/heads/main';
+  // Vercel Preview Protection may require a deployment-specific bypass token.
+  // Keep PR checks on the local production build; test the public domain after merge.
+  const remoteUrl = isMainPush ? process.env.AKOSILE_LIVE_SITE_URL : '';
+  const remoteKind = 'live';
+
+  if (remoteUrl) {
+    const base = remoteUrl.endsWith('/') ? remoteUrl : remoteUrl + '/';
+    const cssUrl = new URL(`luxury-refinement.css?qa=${Date.now()}`, base);
+    let ready = false;
+    for (let attempt = 0; attempt < 18; attempt++) {
+      try {
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), 10000);
+        const response = await fetch(cssUrl, { cache: 'no-store', signal: controller.signal });
+        clearTimeout(timeout);
+        const stylesheet = response.ok ? await response.text() : '';
+        if (stylesheet.includes('-webkit-background-clip: border-box')) {
+          ready = true;
+          break;
+        }
+      } catch {}
+      await new Promise(resolveWait => setTimeout(resolveWait, 10000));
+    }
+    if (!ready) throw new Error(`The Vercel ${remoteKind} deployment did not serve the refreshed stylesheet within 3 minutes.`);
+
+    for (const viewport of viewports) {
+      const page = await browser.newPage({ viewport });
+      const errors = [];
+      page.on('pageerror', error => errors.push(error.message));
+      await page.goto(base, { waitUntil: 'domcontentloaded', timeout: 45000 });
+      await checkPage(page, `${remoteKind} ${viewport.name} landing`, errors);
+      await page.screenshot({ path: `artifacts/${remoteKind}-${viewport.name}-landing.png`, fullPage: true });
+
+      errors.length = 0;
+      await page.goto(new URL('workspace.html', base).toString(), { waitUntil: 'domcontentloaded', timeout: 45000 });
+      await checkPage(page, `${remoteKind} ${viewport.name} workspace`, errors);
+      await page.screenshot({ path: `artifacts/${remoteKind}-${viewport.name}-workspace.png`, fullPage: true });
+      await page.close();
+    }
+  }
+} finally {
+  await browser.close();
+  await new Promise(resolveClose => server.close(resolveClose));
+}
+
+await import('node:fs/promises').then(({ mkdir, writeFile }) => mkdir('artifacts', { recursive: true }).then(() =>
+  writeFile('artifacts/browser-smoke-results.json', JSON.stringify({ results, failures }, null, 2))
+));
+
+console.log(JSON.stringify({ results, failures }, null, 2));
+if (failures.length) process.exitCode = 1;
