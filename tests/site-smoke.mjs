@@ -86,6 +86,26 @@ async function checkPage(page, label, errors) {
         const action = document.querySelector('.heroactions .btn.primary');
         return action ? getComputedStyle(action).backgroundColor : null;
       })(),
+      comparisonBackground: (() => {
+        const panel = document.querySelector('#heroCard .ba-container');
+        return panel ? getComputedStyle(panel).backgroundColor : null;
+      })(),
+      marqueeBackground: (() => {
+        const strip = document.querySelector('.marquee-shell');
+        return strip ? getComputedStyle(strip).backgroundColor : null;
+      })(),
+      marqueeAnimationDuration: (() => {
+        const track = document.querySelector('.marquee-track');
+        return track ? getComputedStyle(track).animationDuration : null;
+      })(),
+      featureVisualBackground: (() => {
+        const visual = document.querySelector('.bento-visual');
+        return visual ? getComputedStyle(visual).backgroundColor : null;
+      })(),
+      featureSectionHeadingColor: (() => {
+        const title = document.querySelector('#how-it-works h2');
+        return title ? getComputedStyle(title).color : null;
+      })(),
       featureGridTracks: (() => {
         const grid = document.querySelector('.bento-grid');
         return grid ? getComputedStyle(grid).gridTemplateColumns.trim().split(/\s+/).length : 0;
@@ -149,6 +169,11 @@ async function checkPage(page, label, errors) {
     if (layout.landingBackground !== 'rgb(10, 10, 10)') failures.push(`${label}: landing page is not using the dark commerce background (${layout.landingBackground})`);
     if (layout.heroHeadingColor !== 'rgb(255, 255, 255)') failures.push(`${label}: landing hero heading is not high-contrast white (${layout.heroHeadingColor})`);
     if (layout.primaryActionBackground !== 'rgb(200, 245, 96)') failures.push(`${label}: lime primary action styling is missing (${layout.primaryActionBackground})`);
+    if (layout.comparisonBackground !== 'rgb(17, 17, 17)') failures.push(`${label}: hero comparison surface is not dark (${layout.comparisonBackground})`);
+    if (layout.marqueeBackground !== 'rgba(17, 17, 17, 0.72)') failures.push(`${label}: marketplace strip is not using its dark surface (${layout.marqueeBackground})`);
+    if (layout.marqueeAnimationDuration !== '44s') failures.push(`${label}: marketplace strip animation is not active (${layout.marqueeAnimationDuration})`);
+    if (layout.featureVisualBackground !== 'rgb(18, 18, 18)') failures.push(`${label}: feature illustration tiles are not dark (${layout.featureVisualBackground})`);
+    if (layout.featureSectionHeadingColor !== 'rgb(255, 255, 255)') failures.push(`${label}: feature section heading is not white (${layout.featureSectionHeadingColor})`);
     const expectedTracks = layout.viewportWidth > 1080 ? 3 : layout.viewportWidth > 560 ? 2 : 1;
     if (layout.featureGridTracks !== expectedTracks) failures.push(`${label}: feature grid has ${layout.featureGridTracks} columns; expected ${expectedTracks}`);
     if (layout.cookieBounds && (layout.cookieBounds.left < -1 || layout.cookieBounds.right > layout.viewportWidth + 1 || layout.cookieBounds.top < -1 || layout.cookieBounds.bottom > layout.viewportHeight + 1)) {
