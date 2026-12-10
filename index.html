@@ -1315,7 +1315,7 @@ body .toast{z-index:120}
       </div>
 
       <!-- Sliding Panel: Automatically moves smoothly with cursor -->
-      <div class="ba-container layer-z2" id="baBox" role="slider" tabindex="0" aria-label="Before and after À𐌊Ọ𐌔Í𐌋Ẹ comparison slider. Move cursor or use left and right arrow keys." aria-valuemin="6" aria-valuemax="94" aria-valuenow="64">
+      <div class="ba-container layer-z2" id="baBox" role="slider" tabindex="0" aria-orientation="horizontal" aria-label="Before and after À𐌊Ọ𐌔Í𐌋Ẹ comparison. Move the pointer or touch to compare; use arrow keys or Home and End when focused." aria-valuemin="6" aria-valuemax="94" aria-valuenow="64" aria-valuetext="64 percent comparison position">
         <div class="ba-after">
           <span class="ba-tag">With À𐌊Ọ𐌔Í𐌋Ẹ · Live Numbers</span>
           <div class="previewgrid">
@@ -2237,7 +2237,9 @@ document.querySelectorAll('.modalback').forEach(m => {
   const reduceSplitMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
   const setSplit = pct => {
     targetSplit = Math.min(94, Math.max(6, pct));
-    box.setAttribute('aria-valuenow', String(Math.round(targetSplit)));
+    const accessibleValue = Math.round(targetSplit);
+    box.setAttribute('aria-valuenow', String(accessibleValue));
+    box.setAttribute('aria-valuetext', accessibleValue + ' percent comparison position');
     if (reduceSplitMotion || document.hidden) {
       currentSplit = targetSplit;
       box.style.setProperty('--split', currentSplit.toFixed(2) + '%');
