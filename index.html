@@ -75,6 +75,12 @@
   --font-mono:'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
+/* Accessible keyboard entry and focus treatment */
+.skip-link{position:absolute;top:8px;left:8px;z-index:1000;padding:10px 14px;border-radius:10px;background:#fff;color:#111;font-weight:700;transform:translateY(-160%);transition:transform .15s ease}
+.skip-link:focus{transform:translateY(0)}
+:focus-visible{outline:3px solid #f0b34a!important;outline-offset:3px}
+@media(prefers-reduced-motion:reduce){.skip-link{transition:none}}
+
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
 body{
@@ -1195,6 +1201,7 @@ body .toast{z-index:120}
 <link rel="stylesheet" href="luxury-refinement.css?v=20261210-dark-commerce-09">
 </head>
 <body class="landing-page">
+<a class="skip-link" href="#mainContent">Skip to main content</a>
 
 <!-- 1. HorizonX Multi-Layer Violet Mesh Shader, Grid & Dithered Particle Backdrop -->
 <div class="shader-wrap" aria-hidden="true">
@@ -1241,10 +1248,10 @@ body .toast{z-index:120}
 </nav>
 
 <div class="cookie-banner" id="cookieBanner" role="region" aria-label="Cookie and storage preferences">
-  <p>Workspace and appearance sync with Firebase. Usage counters stay local; fonts/effects load externally.</p>
+  <p>Akosile uses browser storage for sign-in, workspace preferences and offline support. Optional usage counters stay on this device. Google Firebase, Frankfurter and font/CDN providers may receive standard connection data. <button style="background:none;border:0;padding:0;color:var(--purple-bright);text-decoration:underline;font:inherit;cursor:pointer" type="button" onclick="openLegalModal('privacy')">Privacy details</button></p>
   <div style="display:flex;gap:8px;flex-wrap:wrap">
     <button class="btn small" type="button" onclick="saveCookieChoice('essential')">Essential only</button>
-    <button class="btn primary small" type="button" onclick="saveCookieChoice('all')">Accept all</button>
+    <button class="btn primary small" type="button" onclick="saveCookieChoice('all')">Allow local counters</button>
   </div>
 </div>
 
@@ -1454,7 +1461,7 @@ body .toast{z-index:120}
 <div class="modalback" id="legalModal" role="dialog" aria-modal="true" aria-labelledby="legalTitle">
   <div class="modal">
     <h3 id="legalTitle">Privacy Policy</h3>
-    <div id="legalContent" style="font-size:13px;color:var(--muted);line-height:1.6"></div>
+    <div id="legalContent" aria-live="polite" style="font-size:13px;color:var(--muted);line-height:1.7"></div>
     <div class="modalactions">
       <button class="btn primary" type="button" onclick="closeModal('legalModal')">Close</button>
     </div>
@@ -1853,25 +1860,34 @@ function saveCookieChoice(choice) {
   toast('Preferences saved.');
 }
 
-/* Privacy Policy & Terms */
+/* Privacy Policy & Terms — operational draft; review before public launch. */
 function openLegalModal(type) {
   if (type === 'privacy') {
-    $('legalTitle').textContent = 'Privacy Policy';
-    $('legalContent').innerHTML = `
-      <p><b>1. Account and workspace:</b> Google Sign-In is provided through Firebase Authentication. Inventory, expenses, preferences, exchange-rate details and restore points are stored in a Firestore document associated with the signed-in Firebase user ID. The project’s Firestore rules are intended to restrict each user to their own document. We do not sell workspace records.</p>
-      <p><b>2. External services:</b> authentication and cloud storage use Google Firebase. Public USD/NGN rate requests go to Frankfurter. Web fonts and interface effects may be requested from Google Fonts, Fontshare, 1001 Fonts and jsDelivr. Those providers receive normal connection/request information (which can include IP address and browser details); their own privacy terms apply.</p>
-      <p><b>3. Browser storage:</b> display and consent preferences are stored on this device. Firestore may also keep an offline cache in this browser; signing out attempts to clear that cache. Storage access can be restricted by browser privacy settings.</p>
-      <p><b>4. Optional counters:</b> optional usage counters are stored locally in this browser only. This version does not send those counters to an analytics server.</p>
-      <p><b>5. Backups and control:</b> export records from Backups &amp; Export. Clearing items in the workspace removes those records from the saved workspace; a dedicated account-deletion feature is not currently provided.</p>
-    `;
+    $('legalTitle').textContent = 'Privacy Policy · Draft';
+    $('legalContent').innerHTML = \`
+      <p><b>Important:</b> This is an operational summary of the current application, not legal advice or a substitute for a jurisdiction-specific privacy notice. The operator's legal name and a monitored privacy contact must be added before public launch.</p>
+      <p><b>1. Information processed:</b> When you sign in with Google, Firebase Authentication processes account information needed to authenticate you. Akosile stores a workspace document associated with your Firebase user ID. Depending on what you enter, that document can contain inventory names, categories, purchase and sale amounts, stock status, expenses, currency and exchange-rate preferences, forecast inputs, appearance preferences and recovery snapshots.</p>
+      <p><b>2. Why it is used:</b> This information powers your inventory ledger, calculations, dashboard, currency display, workspace preferences, cloud synchronisation and recovery features. Do not enter passwords, payment-card details or other sensitive information into item or expense descriptions.</p>
+      <p><b>3. Storage and security:</b> Workspace records are stored in Google Firebase Cloud Firestore. The current Firestore rules are designed to allow an authenticated user to read and update only the document matching that user's Firebase ID; other database paths are denied. This is a security measure, not a guarantee that any online service is risk-free. Firestore may also maintain an offline browser cache. Signing out attempts to clear that cache, but browser/device backups and provider retention may be outside the app's control.</p>
+      <p><b>4. Browser storage and optional counters:</b> Akosile uses browser storage for consent choice, currency preference and locally stored usage counters. Optional counters are enabled only when you choose to allow them and remain in this browser; this version does not send them to an analytics server. Firestore's offline persistence may use IndexedDB. Browser settings can affect storage behaviour.</p>
+      <p><b>5. Third-party services:</b> Google Firebase provides authentication and cloud storage. Frankfurter provides public USD/NGN reference-rate data. Google Fonts, Fontshare, 1001Fonts and jsDelivr may serve fonts or interface libraries. When your browser contacts these providers, they may receive technical request information such as IP address, device/browser details and requested resources. Their own terms and privacy notices govern their services.</p>
+      <p><b>6. Sharing and advertising:</b> The current application does not sell workspace records or send its optional usage counters to an analytics server. No advertising or payment-processing feature is currently presented in the application. This does not prevent infrastructure providers from processing technical data needed to deliver their services.</p>
+      <p><b>7. Your controls and retention:</b> You can edit or clear workspace records and export CSV/JSON backups from the Backups &amp; Export area. The current app does not provide a dedicated account-deletion or self-service data-erasure workflow. The operator must define and publish a contact-based deletion request process and a retention schedule before public launch.</p>
+      <p><b>8. Contact:</b> Privacy contact: <b>operator name and monitored email address required before public launch.</b> Do not publish this policy as final until those details, the applicable legal entity and the service-provider arrangements have been confirmed.</p>
+    \`;
   } else {
-    $('legalTitle').textContent = 'Terms & Conditions';
-    $('legalContent').innerHTML = `
-      <p><b>1. Informational tool:</b> À𐌊Ọ𐌔Í𐌋Ẹ helps you estimate resale margins, fees, and currency conversions between USD ($) and NGN (₦) using Frankfurter API rates. Always verify final platform fees and exchange rates before buying or selling.</p>
-      <p><b>2. Your account:</b> access to your workspace requires signing in with Google. You are responsible for activity under your account.</p>
-      <p><b>3. Backups:</b> your workspace is saved to the cloud automatically, but we still recommend downloading periodic backups from the Backups &amp; Export tab.</p>
-      <p><b>4. Fair use:</b> you agree not to misuse forms or automated scripts against the service.</p>
-    `;
+    $('legalTitle').textContent = 'Terms & Conditions · Draft';
+    $('legalContent').innerHTML = \`
+      <p><b>Important:</b> These are draft operating terms for review, not legal advice. Add the operator's legal name, a monitored contact address and any required governing-law details before public launch.</p>
+      <p><b>1. What Akosile does:</b> Akosile is an inventory, resale-ledger and business-record tool. It helps organise items, sales and expenses and calculate estimated margins, cash flow, break-even values and currency conversions. It is not a bank, broker, payment processor, marketplace, tax adviser or financial adviser.</p>
+      <p><b>2. Estimates, rates and fees:</b> Calculations depend on the accuracy of information entered by the user and on editable fee assumptions. USD/NGN values use Frankfurter reference data or a clearly identified cached/fallback estimate. They are not guaranteed bank, payment-provider or official CBN transaction rates. Verify live exchange rates, marketplace fees, shipping, taxes and settlement amounts independently before making a transaction.</p>
+      <p><b>3. Accounts and records:</b> Workspace access requires Google sign-in. You are responsible for keeping access to your Google account secure and for the accuracy and lawful use of records you enter. Do not upload information you do not have permission to store.</p>
+      <p><b>4. Backups and availability:</b> Cloud synchronisation and offline support depend on third-party services, connectivity, browser support and configuration. Export periodic backups. Akosile does not promise uninterrupted availability or that a backup will always be recoverable.</p>
+      <p><b>5. Third-party services and affiliation:</b> Google/Firebase, Frankfurter, font/CDN providers and any marketplace names or fee examples are third-party services or references. Their availability and terms are separate. Akosile is not affiliated with or endorsed by marketplaces merely because their names or illustrative fee presets appear in the app.</p>
+      <p><b>6. Acceptable use:</b> Do not attempt to access another user's workspace, interfere with the service, probe or bypass security controls, submit malicious code, or use the application unlawfully.</p>
+      <p><b>7. Payments and refunds:</b> The current application does not offer a paid subscription or process purchases. There is therefore no in-app refund or cancellation process at present. If paid features or transactions are introduced, clear pricing, billing, cancellation, refund and support terms must be published before payment is enabled.</p>
+      <p><b>8. Changes and contact:</b> These draft terms may need to change as the product changes. Contact details and the operator's legal identity must be supplied before public launch. Nothing in these terms removes rights that cannot legally be excluded.</p>
+    \`;
   }
   openModal('legalModal');
 }
